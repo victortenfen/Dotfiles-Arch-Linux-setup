@@ -1,0 +1,97 @@
+* {
+    font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: #e6e6e6;
+}
+
+/* Cápsulas translúcidas e neutras (funcionam com qualquer wallpaper) */
+#window,
+#clock,
+#cpu,
+#memory,
+#pulseaudio,
+#network,
+#battery,
+#tray,
+#workspaces {
+    background: rgba(20, 20, 20, 0.45);
+    color: #e6e6e6;
+    padding: 0 12px;
+    margin: 2px 0;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Workspaces: números no canto direito */
+#workspaces {
+    padding: 0 4px;
+}
+
+#workspaces button {
+    padding: 0 9px;
+    margin: 3px 1px;
+    color: rgba(230, 230, 230, 0.5);
+    background: transparent;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+#workspaces button:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+#workspaces button.active {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+#workspaces button.urgent {
+    background: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+}
+
+#window {
+    background: transparent;
+    border: none;
+    padding-left: 6px;
+}
+
+window#waybar.empty #window {
+    background: transparent;
+    border: none;
+}
+
+#battery.warning:not(.charging) {
+    color: #ffffff;
+    background: rgba(60, 60, 60, 0.7);
+}
+
+#battery.critical:not(.charging) {
+    color: #ffffff;
+    background: rgba(90, 90, 90, 0.85);
+}
+
+#pulseaudio.muted,
+#network.disconnected {
+    color: rgba(230, 230, 230, 0.5);
+}
+
+tooltip {
+    background: rgba(20, 20, 20, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+}
+
+tooltip label {
+    color: #e6e6e6;
+}

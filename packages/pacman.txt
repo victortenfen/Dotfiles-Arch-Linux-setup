@@ -1,0 +1,41 @@
+# Pacotes dos repositórios oficiais. Uma linha por pacote; # = comentário.
+# Lista inferida das suas configs. Rode `dot pkgs` na sua máquina para ver o que falta aqui.
+
+# Base / ferramentas
+git
+github-cli
+stow
+base-devel
+openssh
+unzip
+
+# Hyprland e desktop
+hyprland
+hyprlauncher
+xdg-desktop-portal-hyprland
+waybar
+rofi
+kitty
+dolphin
+
+# Screenshot (SUPER+SHIFT+S)
+grim
+slurp
+wl-clipboard
+
+# Áudio, rede, brilho, mídia
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+playerctl
+brightnessctl
+networkmanager
+
+# Fonte (ícones da Waybar)
+ttf-jetbrains-mono-nerd
+
+# Apps
+firefox
+firefox-i18n-pt-br
+obsidian

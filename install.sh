@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Instalador dos dotfiles — Arch Linux
+# Uso:
+#   ./install.sh               tudo: pacotes + configs + serviços
+#   ./install.sh --no-packages só linka as configs (útil na máquina atual)
+set -uo pipefail
+
+DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+BACKUP="$HOME/.dotfiles-backup/$(date +%F-%H%M%S)"
+STOW_PKGS=(hypr waybar pavucontrol bin)   # cada pasta do repo = um "pacote" do stow
+INSTALL_PACKAGES=1
+[[ "${1:-}" == "--no-packages" ]] && INSTALL_PACKAGES=0
+
+c_ok=$'\e[32m'; c_warn=$'\e[33m'; c_err=$'\e[31m'; c_off=$'\e[0m'
+say()  { echo "${c_ok}==>${c_off} $*"; }
+warn() { echo "${c_warn}!!${c_off}  $*"; }
+die()  { echo "${c_err}xx${c_off}  $*" >&2; exit 1; }
+
+[[ $EUID -eq 0 ]] && die "Não rode como root. O script pede sudo quando precisar."
+command -v pacman >/dev/null || die "Isto é para Arch Linux (pacman não encontrado)."
+
+read_list() { grep -vE '^\s*(#|$)' "$1" | sed 's/[[:space:]]*#.*//'; }
+
+install_pacman() {
+  say "Atualizando o sistema e instalando pacotes oficiais..."
+  sudo pacman -Syu --noconfirm || warn "Falha no -Syu, continuando..."
+  mapfile -t pkgs < <(read_list "$DOTFILES/packages/pacman.txt")
+  if ! sudo pacman -S --needed --noconfirm "${pkgs[@]}"; then
+    warn "Instalação em lote falhou; tentando um por um para achar o culpado..."
+    for p in "${pkgs[@]}"; do
+      sudo pacman -S --needed --noconfirm "$p" || FAILED+=("$p")
+    done
+  fi
+}
+
+install_yay() {
+  command -v yay >/dev/null && return
+  say "Instalando yay (AUR helper)..."
+  local tmp; tmp="$(mktemp -d)"
+  git clone https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin" \
+    && (cd "$tmp/yay-bin" && makepkg -si --noconfirm) \
+    || warn "Não consegui instalar o yay."
+  rm -rf "$tmp"
+}
+
+install_aur() {
+  mapfile -t pkgs < <(read_list "$DOTFILES/packages/aur.txt")
+  [[ ${#pkgs[@]} -eq 0 ]] && return
+  install_yay
+  command -v yay >/dev/null || { FAILED+=("${pkgs[@]}"); return; }
+  say "Instalando pacotes do AUR..."
+  for p in "${pkgs[@]}"; do
+    yay -S --needed --noconfirm "$p" || FAILED+=("$p")
+  done
+}
+
+# Move para o backup qualquer arquivo real que atrapalharia o link do stow
+backup_conflicts() {
+  local pkg="$1" f rel target
+  while IFS= read -r -d '' f; do
+    rel="${f#"$DOTFILES/$pkg/"}"
+    target="$HOME/$rel"
+    if [[ -e "$target" && ! -L "$target" ]]; then
+      mkdir -p "$BACKUP/$(dirname "$rel")"
+      mv "$target" "$BACKUP/$rel"
+      warn "Backup: ~/$rel -> $BACKUP/$rel"
+    fi
+  done < <(find "$DOTFILES/$pkg" -type f -print0)
+}
+
+link_dotfiles() {
+  command -v stow >/dev/null || die "stow não instalado (sudo pacman -S stow)."
+  say "Linkando configs com stow..."
+  for pkg in "${STOW_PKGS[@]}"; do
+    backup_conflicts "$pkg"
+    stow --restow --dir="$DOTFILES" --target="$HOME" "$pkg" || warn "stow falhou em: $pkg"
+  done
+  # garante ~/.local/bin no PATH (bash e zsh)
+  for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
+    [[ -f "$rc" ]] || continue
+    grep -q 'dotfiles-path' "$rc" || \
+      echo 'export PATH="$HOME/.local/bin:$PATH"  # dotfiles-path' >> "$rc"
+  done
+  # restaura configurações do GTK/Dolphin, se houver dump salvo
+  if command -v dconf >/dev/null && [[ -s "$DOTFILES/dconf/settings.ini" ]]; then
+    dconf load / < "$DOTFILES/dconf/settings.ini" && say "dconf restaurado."
+  fi
+}
+
+enable_services() {
+  say "Ativando serviços..."
+  sudo systemctl enable --now NetworkManager.service 2>/dev/null || warn "NetworkManager não ativado."
+}
+
+FAILED=()
+if [[ $INSTALL_PACKAGES -eq 1 ]]; then
+  install_pacman
+  install_aur
+fi
+link_dotfiles
+[[ $INSTALL_PACKAGES -eq 1 ]] && enable_services
+
+echo
+if [[ ${#FAILED[@]} -gt 0 ]]; then
+  warn "Pacotes que falharam: ${FAILED[*]}"
+  warn "Confira o nome em https://archlinux.org/packages e corrija packages/*.txt"
+fi
+say "Pronto! Abra um novo terminal (ou 'source ~/.bashrc') e use o comando: dot help"
+[[ -d "$BACKUP" ]] && say "Arquivos antigos guardados em: $BACKUP"
+exit 0

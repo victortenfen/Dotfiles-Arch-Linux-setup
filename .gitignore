@@ -1,0 +1,11 @@
+# Nunca versionar segredos nem dados de apps
+.config/mozilla/
+.config/obsidian/
+.config/pulse/
+.config/go/
+*.log
+*.bak
+.env
+id_*
+*.pem
+*.key
