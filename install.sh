@@ -60,6 +60,7 @@ backup_conflicts() {
   while IFS= read -r -d '' f; do
     rel="${f#"$DOTFILES/$pkg/"}"
     target="$HOME/$rel"
+    [[ "$(readlink -f "$target")" == "$(readlink -f "$f")" ]] && continue
     if [[ -e "$target" && ! -L "$target" ]]; then
       mkdir -p "$BACKUP/$(dirname "$rel")"
       mv "$target" "$BACKUP/$rel"

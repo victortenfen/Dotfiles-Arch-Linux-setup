@@ -39,3 +39,4 @@ ttf-jetbrains-mono-nerd
 firefox
 firefox-i18n-pt-br
 obsidian
+hyprpaper
