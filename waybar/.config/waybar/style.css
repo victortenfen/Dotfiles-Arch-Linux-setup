@@ -7,21 +7,19 @@
     min-height: 0;
 }
 
+/* A barra em si é 100% transparente */
 window#waybar {
     background: transparent;
     color: #e6e6e6;
 }
 
-/* Cápsulas translúcidas e neutras (funcionam com qualquer wallpaper) */
-#window,
+/* Cápsulas: cinza escuro translúcido (ajuste o 0.45 para mais/menos transparência) */
+#workspaces,
 #clock,
-#cpu,
-#memory,
-#pulseaudio,
-#network,
-#battery,
 #tray,
-#workspaces {
+#sistema,
+#controles,
+#custom-power {
     background: rgba(20, 20, 20, 0.45);
     color: #e6e6e6;
     padding: 0 12px;
@@ -31,18 +29,33 @@ window#waybar {
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
-/* Workspaces: números no canto direito */
+/* Módulos dentro dos grupos: sem fundo próprio, só espaçamento */
+#cpu, #memory, #temperature,
+#backlight, #pulseaudio, #network, #battery {
+    background: transparent;
+    padding: 0 8px;
+}
+
+/* ---------- Workspaces ---------- */
 #workspaces {
     padding: 0 4px;
 }
 
+/* Com janelas abertas: número claro + sublinhado */
 #workspaces button {
     padding: 0 9px;
     margin: 3px 1px;
-    color: rgba(230, 230, 230, 0.5);
+    color: #e6e6e6;
     background: transparent;
     border-radius: 10px;
+    border-bottom: 2px solid rgba(230, 230, 230, 0.55);
     transition: all 0.2s ease;
+}
+
+/* Vazio: apagado, sem sublinhado */
+#workspaces button.empty {
+    color: rgba(230, 230, 230, 0.32);
+    border-bottom: 2px solid transparent;
 }
 
 #workspaces button:hover {
@@ -50,20 +63,24 @@ window#waybar {
     color: #ffffff;
 }
 
+/* Onde você está agora: cápsula clara */
 #workspaces button.active {
-    background: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.24);
     color: #ffffff;
+    border-bottom: 2px solid #ffffff;
 }
 
 #workspaces button.urgent {
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.4);
     color: #ffffff;
 }
 
+/* ---------- Título da janela (sem cápsula) ---------- */
 #window {
     background: transparent;
     border: none;
-    padding-left: 6px;
+    padding: 0 8px;
+    color: rgba(230, 230, 230, 0.8);
 }
 
 window#waybar.empty #window {
@@ -71,19 +88,22 @@ window#waybar.empty #window {
     border: none;
 }
 
-#battery.warning:not(.charging) {
-    color: #ffffff;
-    background: rgba(60, 60, 60, 0.7);
-}
-
-#battery.critical:not(.charging) {
-    color: #ffffff;
-    background: rgba(90, 90, 90, 0.85);
-}
+/* ---------- Estados ---------- */
+#battery.warning:not(.charging) { color: #ffffff; }
+#battery.critical:not(.charging) { color: #ffffff; }
+#temperature.critical { color: #ffffff; }
 
 #pulseaudio.muted,
 #network.disconnected {
     color: rgba(230, 230, 230, 0.5);
+}
+
+#custom-power {
+    padding: 0 14px;
+}
+
+#custom-power:hover {
+    background: rgba(255, 255, 255, 0.22);
 }
 
 tooltip {
