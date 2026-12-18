@@ -20,10 +20,10 @@
         "custom/power"
     ],
     "hyprland/workspaces": {
-        "format": "{id}",
+        "format": "{name}",
         "on-click": "activate",
         "all-outputs": false,
-        "show-special": false,
+        "show-special": true,
         "persistent-workspaces": {
             "*": 5
         },
