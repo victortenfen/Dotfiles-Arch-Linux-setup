@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# dot — gerencia seus dotfiles com um comando só.
+set -uo pipefail
+
+# Acha o repo a partir deste script (ele é um symlink para dentro do repo)
+DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
+cd "$DOTFILES" || exit 1
+
+read_list() { grep -vE '^\s*(#|$)' "$1" | sed 's/[[:space:]]*#.*//'; }
+
+cmd_save() {
+  command -v dconf >/dev/null && dconf dump / > dconf/settings.ini
+  git add -A
+  if git diff --cached --quiet; then echo "Nada novo para salvar."; return 0; fi
+  git commit -m "${*:-update $(date '+%F %H:%M')}"
+  git push && echo "✔ Enviado para o GitHub."
+}
+
+cmd_sync() { git pull --rebase && ./install.sh --no-packages; }
+cmd_link() { ./install.sh --no-packages; }
+
+cmd_add() {
+  [[ $# -eq 0 ]] && { echo "uso: dot add <pacote>..."; return 1; }
+  for p in "$@"; do
+    if pacman -Si "$p" >/dev/null 2>&1; then
+      sudo pacman -S --needed "$p" || continue
+      grep -qxF "$p" packages/pacman.txt || echo "$p" >> packages/pacman.txt
+    elif command -v yay >/dev/null; then
+      yay -S --needed "$p" || continue
+      grep -qxF "$p" packages/aur.txt || echo "$p" >> packages/aur.txt
+    else
+      echo "'$p' não está nos repos oficiais e o yay não está instalado."
+    fi
+  done
+  echo "Lista atualizada. Rode 'dot save' para enviar ao GitHub."
+}
+
+cmd_pkgs() {
+  local tracked; tracked="$(cat <(read_list packages/pacman.txt) <(read_list packages/aur.txt) | sort -u)"
+  local base; base="$(pacman -Qqg base base-devel 2>/dev/null | sort -u)"
+  echo "Instalados explicitamente e FORA das listas (adicione os que quiser com 'dot add'):"
+  comm -23 <(pacman -Qqe | sort -u) <(printf '%s\n%s\n' "$tracked" "$base" | sort -u) \
+    | grep -vE '^(linux|linux-firmware|linux-headers|intel-ucode|amd-ucode|grub|efibootmgr)$' \
+    | sed 's/^/  - /'
+}
+
+cmd_status() { git status -sb; }
+
+cmd_help() {
+cat <<'HLP'
+dot save ["msg"]   salva tudo e envia ao GitHub   (o comando do dia a dia)
+dot sync           baixa do GitHub e reaplica os links
+dot link           refaz os links das configs (stow)
+dot add <pacote>   instala um programa e já o coloca na lista do instalador
+dot pkgs           mostra programas instalados que ainda não estão na lista
+dot status         git status resumido
+HLP
+}
+
+case "${1:-help}" in
+  save)   shift; cmd_save "$@" ;;
+  sync)   cmd_sync ;;
+  link)   cmd_link ;;
+  add)    shift; cmd_add "$@" ;;
+  pkgs)   cmd_pkgs ;;
+  status) cmd_status ;;
+  *)      cmd_help ;;
+esac
