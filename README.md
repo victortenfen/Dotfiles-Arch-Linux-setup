@@ -2,7 +2,7 @@
 
 Minhas configs do Arch Linux (Hyprland + Waybar + Kitty + Rofi) com instalador automático.
 
-## Formatei o PC. E agora?
+## Assim que formatar em Arch Linux
 
 Com o Arch recém-instalado (internet funcionando, usuário criado):
 
