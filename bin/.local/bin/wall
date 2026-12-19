@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# wall — troca o wallpaper com um comando:  wall ~/Downloads/foto.jpg
+set -euo pipefail
+
+DOT="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
+CONF="$DOT/hypr/.config/hypr/hyprpaper.conf"
+
+[[ $# -eq 1 && -f "$1" ]] || { echo "uso: wall <imagem>"; exit 1; }
+
+mkdir -p "$DOT/wallpapers"
+nome="$(basename "$1" | tr " " "_")"
+[[ "$(readlink -f "$1")" == "$DOT/wallpapers/$nome" ]] || cp -f "$1" "$DOT/wallpapers/$nome"
+
+# caminho com ~ no lugar do $HOME (o conf fica igual em qualquer máquina)
+caminho="~/${DOT#"$HOME"/}/wallpapers/$nome"
+sed -i "s|^\([[:space:]]*path = \).*|\1$caminho|" "$CONF"
+
+# aplica na hora (se o hyprpaper estiver rodando)
+if hyprctl hyprpaper wallpaper ", $caminho, cover" >/dev/null 2>&1; then
+  echo "✔ Wallpaper aplicado: $nome"
+else
+  echo "Salvo em $nome. O hyprpaper não está rodando: ele aplica no próximo login."
+fi
+echo "Dica: 'dot save' envia para o GitHub."
