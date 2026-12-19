@@ -89,3 +89,7 @@ vulkan-intel
 # lib32-mesa              # só com multilib ativado (Steam/jogos)
 # lib32-pipewire
 # lib32-vulkan-intel
+mako
+hyprlock
+hypridle
+libnotify
