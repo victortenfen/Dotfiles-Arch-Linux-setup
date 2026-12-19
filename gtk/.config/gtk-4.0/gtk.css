@@ -1,0 +1,33 @@
+/* Apps GTK4/libadwaita: escuro, neutro e translúcido */
+
+@define-color window_bg_color     rgba(20, 20, 20, 0.82);
+@define-color window_fg_color     #e6e6e6;
+@define-color view_bg_color       rgba(20, 20, 20, 0.0);
+@define-color view_fg_color       #e6e6e6;
+@define-color headerbar_bg_color  rgba(20, 20, 20, 0.90);
+@define-color headerbar_fg_color  #e6e6e6;
+@define-color card_bg_color       rgba(255, 255, 255, 0.06);
+@define-color popover_bg_color    rgba(20, 20, 20, 0.95);
+@define-color accent_bg_color     rgba(255, 255, 255, 0.24);
+@define-color accent_fg_color     #ffffff;
+
+window, .background {
+    background-color: rgba(20, 20, 20, 0.82);
+    color: #e6e6e6;
+}
+
+scale trough {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    min-height: 6px;
+}
+scale highlight {
+    background-color: #e6e6e6;
+    border-radius: 6px;
+}
+scale slider {
+    background-color: #f2f2f2;
+    border-radius: 50%;
+    min-width: 16px;
+    min-height: 16px;
+}

@@ -385,3 +385,9 @@ hl.window_rule({
     float = true,
 })
 
+
+-- waybar-popups: janelas abertas pelos cliques da barra (flutuantes, tamanho fixo)
+hl.window_rule({ name = "waybar-popups-rede", match = { class = "^waybar-rede$" }, float = true, size = "720 440" })
+hl.window_rule({ name = "waybar-popups-monitor", match = { class = "^waybar-monitor$" }, float = true, size = "1000 620" })
+hl.window_rule({ name = "waybar-popups-brilho", match = { title = "^Brilho$" }, float = true, size = "380 170" })
+hl.window_rule({ name = "waybar-popups-pavucontrol", match = { class = "^(org.pulseaudio.pavucontrol|pavucontrol)$" }, float = true, size = "760 520" })

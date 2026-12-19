@@ -98,3 +98,6 @@ greetd-tuigreet
 tailscale
 obs-studio
 discord
+power-profiles-daemon
+steam
+yad
