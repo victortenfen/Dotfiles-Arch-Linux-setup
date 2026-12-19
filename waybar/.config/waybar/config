@@ -8,13 +8,13 @@
     "spacing": 6,
     "modules-left": [
         "hyprland/workspaces",
+        "tray",
         "hyprland/window"
     ],
     "modules-center": [
         "clock"
     ],
     "modules-right": [
-        "tray",
         "group/sistema",
         "group/controles",
         "custom/power"
