@@ -93,3 +93,5 @@ mako
 hyprlock
 hypridle
 libnotify
+greetd
+greetd-tuigreet
