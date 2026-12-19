@@ -1,0 +1,84 @@
+/* ~/.config/rofi/config.rasi — translúcido e neutro, combina com Waybar e kitty */
+
+configuration {
+    modi:                "drun,run";
+    show-icons:          true;
+    font:                "JetBrainsMono Nerd Font 12";
+    display-drun:        "󰍉";
+    display-run:         "󰒉";
+    drun-display-format: "{name}";
+    matching:            "fuzzy";
+}
+
+* {
+    bg:        rgba(20, 20, 20, 0.80);
+    bg-alt:    rgba(255, 255, 255, 0.07);
+    bg-sel:    rgba(255, 255, 255, 0.20);
+    fg:        #e6e6e6;
+    fg-dim:    rgba(230, 230, 230, 0.50);
+    border-c:  rgba(255, 255, 255, 0.10);
+
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+window {
+    location:         center;
+    anchor:           center;
+    width:            560px;
+    background-color: @bg;
+    border:           1px;
+    border-color:     @border-c;
+    border-radius:    18px;
+}
+
+mainbox {
+    padding:  14px;
+    spacing:  10px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    padding:          10px 14px;
+    spacing:          10px;
+    background-color: @bg-alt;
+    border-radius:    12px;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color: @fg-dim;
+}
+
+entry {
+    placeholder:       "Buscar...";
+    placeholder-color: @fg-dim;
+}
+
+listview {
+    lines:        8;
+    columns:      1;
+    scrollbar:    false;
+    fixed-height: false;
+    spacing:      4px;
+}
+
+element {
+    padding:       8px 12px;
+    spacing:       12px;
+    border-radius: 10px;
+}
+
+element selected.normal {
+    background-color: @bg-sel;
+    text-color:       #ffffff;
+}
+
+element-icon {
+    size:           24px;
+    vertical-align: 0.5;
+}
+
+element-text {
+    vertical-align: 0.5;
+}

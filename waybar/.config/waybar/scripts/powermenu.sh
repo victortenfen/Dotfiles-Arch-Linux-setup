@@ -9,7 +9,7 @@ opcoes="󰐥  Desligar
 󰅖  Cancelar"
 
 escolha=$(printf '%s' "$opcoes" | rofi -dmenu -i -no-custom -p "Energia" \
-  -theme-str 'window {width: 260px;} listview {lines: 5;}')
+  -theme-str 'window {width: 260px;} listview {lines: 5;} inputbar {enabled: false;}')
 
 case "$escolha" in
   *Desligar*)  systemctl poweroff ;;

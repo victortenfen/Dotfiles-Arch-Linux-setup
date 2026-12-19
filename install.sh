@@ -7,7 +7,7 @@ set -uo pipefail
 
 DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 BACKUP="$HOME/.dotfiles-backup/$(date +%F-%H%M%S)"
-STOW_PKGS=(hypr waybar pavucontrol kitty bin)   # cada pasta do repo = um "pacote" do stow
+STOW_PKGS=(hypr waybar pavucontrol kitty rofi bin)   # cada pasta do repo = um "pacote" do stow
 INSTALL_PACKAGES=1
 [[ "${1:-}" == "--no-packages" ]] && INSTALL_PACKAGES=0
 
