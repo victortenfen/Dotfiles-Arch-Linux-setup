@@ -91,6 +91,7 @@ link_dotfiles() {
 enable_services() {
   say "Ativando serviços..."
   sudo systemctl enable --now NetworkManager.service 2>/dev/null || warn "NetworkManager não ativado."
+  sudo systemctl enable --now bluetooth.service 2>/dev/null || warn "bluetooth não ativado."
 }
 
 FAILED=()

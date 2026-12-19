@@ -40,3 +40,52 @@ firefox
 firefox-i18n-pt-br
 obsidian
 hyprpaper
+
+# Terminal e gerenciador de arquivos (Yazi e dependências)
+yazi
+fd
+ripgrep
+fzf
+zoxide
+poppler
+resvg
+imagemagick
+7zip
+zip
+
+# Fontes
+ttf-jetbrains-mono
+ttf-nerd-fonts-symbols
+ttf-liberation
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+otf-font-awesome
+
+# Áudio
+pipewire-alsa
+pipewire-audio
+pipewire-jack
+
+# Bluetooth
+bluez
+bluez-utils
+
+# Ferramentas
+btop
+fastfetch
+bash-completion
+nano
+wget
+fuse2
+cmake
+
+# Vídeo (placa Intel desta máquina)
+mesa
+vulkan-intel
+
+# Opcionais (descomente quando precisar)
+# reflector
+# lib32-mesa              # só com multilib ativado (Steam/jogos)
+# lib32-pipewire
+# lib32-vulkan-intel
