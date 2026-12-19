@@ -1,2 +1,4 @@
 #!/bin/sh
-/usr/bin/start-hyprland
+# Sessão Hyprland: a saída do start-hyprland vai para um log (some a tela de texto no login)
+mkdir -p "$HOME/.cache"
+/usr/bin/start-hyprland > "$HOME/.cache/hyprland-session.log" 2>&1

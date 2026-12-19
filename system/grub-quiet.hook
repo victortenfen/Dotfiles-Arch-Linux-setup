@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = grub
+
+[Action]
+Description = Reaplicando o boot silencioso do GRUB
+When = PostTransaction
+Exec = /usr/local/bin/grub-quiet

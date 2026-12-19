@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# grub-quiet — GRUB sem menu e sem mensagens, kernel silencioso.
+# Seguro para rodar várias vezes. Se não houver GRUB (ex.: systemd-boot), não faz nada.
+set -euo pipefail
+
+CFG="${GRUB_CFG_FILE:-/etc/default/grub}"
+LINUX_SCRIPT="${GRUB_LINUX_SCRIPT:-/etc/grub.d/10_linux}"
+OUT="${GRUB_CFG_OUT:-/boot/grub/grub.cfg}"
+MKCONFIG="${GRUB_MKCONFIG:-grub-mkconfig}"
+PARAMS="quiet loglevel=3 systemd.show_status=false rd.udev.log_level=3 vt.global_cursor_default=0"
+
+[[ -n "${GRUB_QUIET_DRYRUN:-}" || $EUID -eq 0 ]] || { echo "rode com sudo"; exit 1; }
+[[ -f "$CFG" ]] || { echo "GRUB não encontrado: nada a fazer."; exit 0; }
+
+# backups (só na primeira vez)
+cp -n "$CFG" "$CFG.bak" 2>/dev/null || true
+[[ -f "$LINUX_SCRIPT" ]] && cp -n "$LINUX_SCRIPT" "$LINUX_SCRIPT.bak" 2>/dev/null || true
+
+set_var() {   # set_var NOME VALOR
+  if grep -q "^$1=" "$CFG"; then sed -i "s|^$1=.*|$1=$2|" "$CFG"; else echo "$1=$2" >> "$CFG"; fi
+}
+
+# menu escondido: espera 1s (Esc mostra o menu se você precisar)
+set_var GRUB_TIMEOUT 1
+set_var GRUB_TIMEOUT_STYLE hidden
+
+# kernel e systemd calados (só acrescenta o que ainda não está na linha)
+cur=$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' "$CFG" || true)
+add=""
+for p in $PARAMS; do [[ "$cur" == *"$p"* ]] || add+=" $p"; done
+if [[ -n "$add" ]]; then
+  if [[ -n "$cur" ]]; then sed -i "/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/.\$/$add&/" "$CFG"
+  else echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$PARAMS\"" >> "$CFG"; fi
+fi
+
+# tira as mensagens "Loading Linux ..." e "Loading initial ramdisk ..."
+if [[ -f "$LINUX_SCRIPT" ]]; then
+  sed -i '/^[[:space:]]*echo[[:space:]].*message.*grub_quote/d' "$LINUX_SCRIPT"
+  sed -i 's/^quiet_boot="0"/quiet_boot="1"/' "$LINUX_SCRIPT"
+fi
+
+# regera o grub.cfg e confere se ainda há uma entrada de boot
+tmp="$(mktemp)"
+"$MKCONFIG" -o "$tmp" >/dev/null 2>&1 || { echo "grub-mkconfig falhou; nada foi alterado em $OUT"; rm -f "$tmp"; exit 1; }
+grep -q '^[[:space:]]*menuentry ' "$tmp" || { echo "grub.cfg novo sem entradas de boot; abortado"; rm -f "$tmp"; exit 1; }
+cp "$tmp" "$OUT"; rm -f "$tmp"
+echo "✔ GRUB silencioso aplicado em $OUT"

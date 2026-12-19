@@ -98,6 +98,11 @@ enable_services() {
     sudo install -Dm644 "$DOTFILES/system/hyprland-session.desktop" /usr/share/wayland-sessions/hyprland-session.desktop
     sudo systemctl enable greetd.service 2>/dev/null || warn "greetd não ativado."
   fi
+  if [[ -f "$DOTFILES/system/grub-quiet" ]]; then
+    sudo install -Dm755 "$DOTFILES/system/grub-quiet" /usr/local/bin/grub-quiet
+    sudo install -Dm644 "$DOTFILES/system/grub-quiet.hook" /etc/pacman.d/hooks/grub-quiet.hook
+    sudo /usr/local/bin/grub-quiet || warn "grub-quiet não foi aplicado."
+  fi
 }
 
 FAILED=()
