@@ -1,0 +1,4 @@
+[Desktop Entry]
+Name=Hyprland (login)
+Exec=/usr/local/bin/hyprland-session
+Type=Application

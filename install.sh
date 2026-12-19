@@ -94,6 +94,8 @@ enable_services() {
   sudo systemctl enable --now bluetooth.service 2>/dev/null || warn "bluetooth não ativado."
   if [[ -f "$DOTFILES/system/greetd-config.toml" ]]; then
     sudo install -Dm644 "$DOTFILES/system/greetd-config.toml" /etc/greetd/config.toml
+    sudo install -Dm755 "$DOTFILES/system/hyprland-session" /usr/local/bin/hyprland-session
+    sudo install -Dm644 "$DOTFILES/system/hyprland-session.desktop" /usr/share/wayland-sessions/hyprland-session.desktop
     sudo systemctl enable greetd.service 2>/dev/null || warn "greetd não ativado."
   fi
 }
