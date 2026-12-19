@@ -2,5 +2,5 @@
 vt = 1
 
 [default_session]
-command = "sway --unsupported-gpu --config /etc/greetd/sway-greeter-config"
+command = "tuigreet --time --time-format '%H:%M  -  %d/%m/%Y' --greeting 'Arch Linux' --remember --remember-session --asterisks --sessions /usr/share/wayland-sessions --width 50 --container-padding 2 --prompt-padding 1"
 user = "greeter"
