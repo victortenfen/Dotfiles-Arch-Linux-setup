@@ -92,6 +92,10 @@ enable_services() {
   say "Ativando serviços..."
   sudo systemctl enable --now NetworkManager.service 2>/dev/null || warn "NetworkManager não ativado."
   sudo systemctl enable --now bluetooth.service 2>/dev/null || warn "bluetooth não ativado."
+  if [[ -f "$DOTFILES/system/greetd-config.toml" ]]; then
+    sudo install -Dm644 "$DOTFILES/system/greetd-config.toml" /etc/greetd/config.toml
+    sudo systemctl enable greetd.service 2>/dev/null || warn "greetd não ativado."
+  fi
 }
 
 FAILED=()
