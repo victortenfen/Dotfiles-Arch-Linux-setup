@@ -1,2 +1,3 @@
 # Pacotes do AUR (instalados com yay). Uma linha por pacote.
 # Exemplo: hyprshutdown (o SUPER+M já funciona sem ele, tem fallback)
+sysc-greet-sway
