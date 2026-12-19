@@ -134,7 +134,7 @@
             "󰁹"
         ],
         "tooltip-format": "{timeTo}",
-        "on-click": "$HOME/.config/waybar/scripts/brilho.sh"
+        "on-click": "$HOME/.config/waybar/scripts/bateria.sh"
     },
     "tray": {
         "icon-size": 16,
