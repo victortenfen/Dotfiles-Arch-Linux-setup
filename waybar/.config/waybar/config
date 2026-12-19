@@ -60,18 +60,23 @@
     "cpu": {
         "format": "󰻠  {usage}%",
         "interval": 3,
-        "tooltip": false
+        "tooltip": true,
+        "tooltip-format": "Processador (CPU)\nUso: {usage}%\nCarga: {load}",
+        "on-click": "$HOME/.config/waybar/scripts/sistema.sh"
     },
     "memory": {
         "format": "󰍛  {percentage}%",
         "interval": 5,
-        "tooltip-format": "{used:0.1f} GiB / {total:0.1f} GiB"
+        "tooltip-format": "Memória RAM\nEm uso: {used:0.1f} GiB de {total:0.1f} GiB\nSwap: {swapUsed:0.1f} GiB",
+        "on-click": "$HOME/.config/waybar/scripts/sistema.sh"
     },
     "temperature": {
         "format": "󰔏  {temperatureC}°C",
         "critical-threshold": 80,
         "interval": 5,
-        "tooltip": false
+        "tooltip": true,
+        "tooltip-format": "Temperatura do processador: {temperatureC}°C",
+        "on-click": "$HOME/.config/waybar/scripts/sistema.sh"
     },
     "backlight": {
         "format": "{icon}  {percent}%",
@@ -81,7 +86,8 @@
             "󰃠"
         ],
         "on-scroll-up": "brightnessctl set 5%+",
-        "on-scroll-down": "brightnessctl set 5%-"
+        "on-scroll-down": "brightnessctl set 5%-",
+        "on-click": "$HOME/.config/waybar/scripts/energia.sh"
     },
     "pulseaudio": {
         "format": "{icon}  {volume}%",
@@ -94,7 +100,7 @@
             ]
         },
         "scroll-step": 5,
-        "on-click": "pavucontrol",
+        "on-click": "$HOME/.config/waybar/scripts/audio.sh",
         "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
     },
     "network": {
@@ -104,7 +110,7 @@
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
         "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
         "max-length": 22,
-        "on-click": "kitty -e nmtui"
+        "on-click": "$HOME/.config/waybar/scripts/wifi.sh"
     },
     "battery": {
         "states": {
@@ -127,7 +133,8 @@
             "󰂂",
             "󰁹"
         ],
-        "tooltip-format": "{timeTo}"
+        "tooltip-format": "{timeTo}",
+        "on-click": "$HOME/.config/waybar/scripts/energia.sh"
     },
     "tray": {
         "icon-size": 16,

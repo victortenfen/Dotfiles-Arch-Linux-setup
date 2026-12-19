@@ -95,3 +95,6 @@ hypridle
 libnotify
 greetd
 greetd-tuigreet
+tailscale
+obs-studio
+discord
