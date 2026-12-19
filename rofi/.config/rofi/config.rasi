@@ -82,3 +82,22 @@ element-icon {
 element-text {
     vertical-align: 0.5;
 }
+
+/* Itens não selecionados: mesma transparência da barra de busca */
+element normal.normal,
+element alternate.normal,
+element normal.active,
+element alternate.active,
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg-alt;
+    text-color:       @fg;
+}
+
+/* Item selecionado: igual ao que já estava */
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @bg-sel;
+    text-color:       #ffffff;
+}
