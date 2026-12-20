@@ -121,3 +121,4 @@ libvirt
 dnsmasq         # rede das VMs
 edk2-ovmf       # UEFI nas VMs
 swtpm           # TPM nas VMs (Windows 11)
+code
