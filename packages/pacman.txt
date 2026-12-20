@@ -115,3 +115,9 @@ gst-plugins-good
 gst-plugins-bad
 hyprpolkitagent  # janela de senha para apps que pedem admin (Timeshift)
 cronie          # agendador: dispara os snapshots diários do Timeshift
+virt-manager    # máquinas virtuais (QEMU/KVM): o padrão no Linux
+qemu-desktop
+libvirt
+dnsmasq         # rede das VMs
+edk2-ovmf       # UEFI nas VMs
+swtpm           # TPM nas VMs (Windows 11)

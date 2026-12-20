@@ -100,11 +100,20 @@ enable_services() {
   sudo systemctl enable --now paccache.timer 2>/dev/null || warn "paccache.timer não ativado (falta pacman-contrib?)."
   # cron: é ele que dispara os snapshots agendados do Timeshift (sem ele, nada é feito)
   sudo systemctl enable --now cronie.service 2>/dev/null || warn "cronie não ativado (snapshots do Timeshift não vão rodar)."
+  # máquinas virtuais (virt-manager): serviço, permissão e rede NAT
+  if command -v virsh >/dev/null; then
+    sudo systemctl enable --now libvirtd.service 2>/dev/null || warn "libvirtd não ativado."
+    sudo usermod -aG libvirt "$USER"
+    sudo virsh net-autostart default >/dev/null 2>&1 || true
+  fi
   # firewall: bloqueia conexões de fora, libera as de saída
   if command -v ufw >/dev/null; then
     sudo ufw default deny incoming >/dev/null && sudo ufw default allow outgoing >/dev/null \
       && sudo ufw --force enable >/dev/null && sudo systemctl enable --now ufw.service 2>/dev/null \
       || warn "ufw não ativado."
+    # libera só a rede interna das VMs (sem isso elas ficam sem internet)
+    sudo ufw allow in on virbr0 >/dev/null; sudo ufw route allow in on virbr0 >/dev/null
+    sudo ufw route allow out on virbr0 >/dev/null
   fi
   # Login: ReGreet com wallpaper (greeter/instalar.sh) + sessão Hyprland silenciosa
   if [[ -f "$DOTFILES/greeter/instalar.sh" ]]; then

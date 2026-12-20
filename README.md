@@ -44,6 +44,8 @@ O instalador:
 Depois do reboot, confira: tela de login com wallpaper → sessão **Hyprland** → Waybar, som, brilho.
 Fica de fora do git (restaurar à mão): perfil do Firefox (use o Firefox Sync) e o vault do Obsidian.
 
+> 🧪 Antes de formatar de verdade, teste tudo numa máquina virtual: veja [TESTE-VM.md](TESTE-VM.md).
+
 ## Se o sistema quebrar
 
 Vá do caso mais leve ao mais grave. Os snapshots do **Timeshift** são "fotos" diárias do sistema
