@@ -105,3 +105,11 @@ virtualbox
 virtualbox-host-dkms
 sway            # compositor da tela de login (ReGreet roda dentro dele)
 greetd-regreet  # tela de login com wallpaper
+python-gobject  # faz o powerprofilesctl funcionar (botões de energia da janela da bateria)
+linux-lts       # kernel reserva: Esc no boot > Opções avançadas, se o principal quebrar
+pacman-contrib  # paccache: limpa o cache de pacotes sozinho (timer semanal)
+ufw             # firewall simples
+timeshift       # "fotos" do sistema para voltar atrás depois de uma atualização ruim
+gst-plugins-base  # codecs de áudio/vídeo (GStreamer)
+gst-plugins-good
+gst-plugins-bad

@@ -32,7 +32,10 @@ O instalador:
   - sessão **Hyprland silenciosa**, sem texto no TTY (`system/silenciar-login-hyprland.sh` →
     `/usr/local/bin/hyprland-session`, `/usr/share/wayland-sessions/`, `NoExtract` no `/etc/pacman.conf`);
   - **GRUB escondido** e kernel sem mensagens (`system/grub-quiet` + hook do pacman);
-  - ativa NetworkManager, bluetooth e greetd.
+  - ativa NetworkManager, bluetooth e greetd;
+  - **manutenção e segurança:** TRIM semanal do SSD (`fstrim.timer`), limpeza do cache de pacotes
+    (`paccache.timer`), firewall `ufw` (bloqueia entrada, libera saída) e kernel reserva `linux-lts`
+    (Esc no boot → Opções avançadas).
 
 > ⚠️ `./install.sh --no-packages` **só** refaz os links: não mexe no login nem no boot.
 > Para reaplicar só a parte de sistema depois:
@@ -76,6 +79,7 @@ bin/.local/bin/dot    o comando `dot`
 dconf/settings.ini    configs do GTK/Dolphin (gerado pelo `dot save`)
 greeter/              tela de login ReGreet (configs, wallpaper e instalar.sh)
 system/               arquivos de sistema: sessão silenciosa, grub-quiet, greetd
+pacman/               makepkg.conf do usuário (AUR sem pacotes -debug)
 ```
 
 Para versionar uma config nova (ex.: kitty): crie `kitty/.config/kitty/kitty.conf`, adicione

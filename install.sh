@@ -7,7 +7,7 @@ set -uo pipefail
 
 DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 BACKUP="$HOME/.dotfiles-backup/$(date +%F-%H%M%S)"
-STOW_PKGS=(hypr waybar pavucontrol kitty rofi mako gtk btop bin)   # cada pasta do repo = um "pacote" do stow
+STOW_PKGS=(hypr waybar pavucontrol kitty rofi mako gtk btop bin pacman)   # cada pasta do repo = um "pacote" do stow
 INSTALL_PACKAGES=1
 [[ "${1:-}" == "--no-packages" ]] && INSTALL_PACKAGES=0
 
@@ -95,6 +95,15 @@ enable_services() {
   say "Ativando serviços..."
   sudo systemctl enable --now NetworkManager.service 2>/dev/null || warn "NetworkManager não ativado."
   sudo systemctl enable --now bluetooth.service 2>/dev/null || warn "bluetooth não ativado."
+  # manutenção automática: TRIM semanal do SSD e limpeza do cache de pacotes
+  sudo systemctl enable --now fstrim.timer 2>/dev/null || warn "fstrim.timer não ativado."
+  sudo systemctl enable --now paccache.timer 2>/dev/null || warn "paccache.timer não ativado (falta pacman-contrib?)."
+  # firewall: bloqueia conexões de fora, libera as de saída
+  if command -v ufw >/dev/null; then
+    sudo ufw default deny incoming >/dev/null && sudo ufw default allow outgoing >/dev/null \
+      && sudo ufw --force enable >/dev/null && sudo systemctl enable --now ufw.service 2>/dev/null \
+      || warn "ufw não ativado."
+  fi
   # Login: ReGreet com wallpaper (greeter/instalar.sh) + sessão Hyprland silenciosa
   if [[ -f "$DOTFILES/greeter/instalar.sh" ]]; then
     sudo bash "$DOTFILES/greeter/instalar.sh" || warn "login (ReGreet) não foi instalado."
