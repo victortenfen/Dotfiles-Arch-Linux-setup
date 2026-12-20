@@ -1,0 +1,66 @@
+/* /etc/greetd/regreet.css — mesmo visual do hyprlock: vidro escuro e translúcido */
+
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    color: rgba(230, 230, 230, 0.95);
+}
+
+window {
+    background-color: transparent;
+}
+
+/* Cartões (relógio e caixa de login) */
+frame {
+    background-color: rgba(20, 20, 20, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 22px;
+    padding: 18px 26px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+frame > border {
+    border: none;
+}
+
+label {
+    color: rgba(230, 230, 230, 0.85);
+}
+
+/* Campos e botões em formato de cápsula, como o input do hyprlock */
+entry,
+dropdown > button,
+combobox button,
+button {
+    background-color: rgba(20, 20, 20, 0.45);
+    background-image: none;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    box-shadow: none;
+    min-height: 40px;
+    padding: 0 16px;
+}
+
+entry:focus-within,
+button:hover {
+    border-color: rgba(255, 255, 255, 0.55);
+    background-color: rgba(40, 40, 40, 0.55);
+}
+
+button.suggested-action {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+button.destructive-action {
+    background-color: rgba(200, 110, 110, 0.35);
+}
+
+/* Mensagens de erro (senha errada) */
+infobar, .error {
+    color: rgb(200, 110, 110);
+    background-color: transparent;
+}
+
+popover > contents {
+    background-color: rgba(20, 20, 20, 0.85);
+    border-radius: 14px;
+}

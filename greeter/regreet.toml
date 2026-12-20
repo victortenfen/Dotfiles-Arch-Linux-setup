@@ -1,0 +1,24 @@
+# /etc/greetd/regreet.toml — tela de login no estilo do hyprlock
+
+[background]
+path = "/usr/share/backgrounds/greeter/archwallpaperazul.jpg"
+fit = "Cover"
+
+[GTK]
+application_prefer_dark_theme = true
+font_name = "JetBrainsMono Nerd Font 13"
+cursor_theme_name = "Adwaita"
+icon_theme_name = "Adwaita"
+theme_name = "Adwaita"
+
+[commands]
+reboot = ["systemctl", "reboot"]
+poweroff = ["systemctl", "poweroff"]
+
+[appearance]
+greeting_msg = "Bem-vindo de volta"
+
+[widget.clock]
+format = "%H:%M  ·  %d/%m/%Y"
+resolution = "1s"
+label_width = 320

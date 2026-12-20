@@ -215,8 +215,10 @@ hl.config({
 
 hl.config({
     misc = {
-        force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
-        disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
+        force_default_wallpaper  = 0,          -- sem wallpaper padrão do Hyprland
+        disable_hyprland_logo    = true,       -- sem logo/anime girl antes do hyprpaper carregar
+        disable_splash_rendering = true,       -- sem texto de splash
+        background_color         = 0xff011930, -- azul do archwallpaperazul enquanto o hyprpaper sobe
     },
 })
 
