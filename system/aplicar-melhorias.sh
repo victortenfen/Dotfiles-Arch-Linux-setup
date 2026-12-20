@@ -6,8 +6,19 @@ set -euo pipefail
 
 passo() { printf '\n\e[32m==>\e[0m %s\n' "$*"; }
 
-passo "1/6 Instalando: python-gobject, linux-lts, pacman-contrib, ufw, timeshift"
-sudo pacman -S --needed --noconfirm python-gobject linux-lts pacman-contrib ufw timeshift
+passo "0/6 Escolhendo os servidores mais rápidos do Brasil (só https)"
+sudo cp /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
+if sudo reflector --country Brazil --protocol https --age 24 --latest 10 --sort rate \
+     --save /etc/pacman.d/mirrorlist; then
+  echo "Servidores atualizados (backup em /etc/pacman.d/mirrorlist.bak)."
+else
+  sudo cp /etc/pacman.d/mirrorlist.bak /etc/pacman.d/mirrorlist
+  echo "reflector falhou; mantive a lista antiga."
+fi
+
+passo "1/6 Atualizando o sistema e instalando: python-gobject, linux-lts, pacman-contrib, ufw, timeshift"
+# No Arch, instalar SEMPRE junto com a atualização completa (-Syu). Confira a lista e aperte Enter.
+sudo pacman -Syu --needed python-gobject linux-lts pacman-contrib ufw timeshift
 
 passo "2/6 Protegendo o que fica: sway (tela de login) e codecs de mídia GStreamer"
 sudo pacman -D --asexplicit sway
@@ -48,4 +59,4 @@ systemctl is-active fstrim.timer paccache.timer ufw.service | paste -sd' ' | sed
 sudo grep -q "linux-lts" /boot/grub/grub.cfg && echo "  ✔ kernel reserva no menu do GRUB (Esc no boot > Opções avançadas)"
 du -sh /var/cache/pacman/pkg | sed 's/^/  cache de pacotes agora: /'
 echo
-echo "Pronto. Reinicie quando puder (o kernel reserva só aparece no próximo boot)."
+echo "Pronto. REINICIE agora: o sistema foi atualizado (kernel novo) e o kernel reserva só aparece no próximo boot."
