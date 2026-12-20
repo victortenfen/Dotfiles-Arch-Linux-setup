@@ -103,3 +103,5 @@ steam
 yad
 virtualbox
 virtualbox-host-dkms
+sway            # compositor da tela de login (ReGreet roda dentro dele)
+greetd-regreet  # tela de login com wallpaper

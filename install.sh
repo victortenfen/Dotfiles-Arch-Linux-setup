@@ -76,6 +76,9 @@ link_dotfiles() {
     backup_conflicts "$pkg"
     stow --restow --dir="$DOTFILES" --target="$HOME" "$pkg" || warn "stow falhou em: $pkg"
   done
+  # atalho para reaplicar o login silencioso (o script mora em system/, fora do stow)
+  mkdir -p "$HOME/.local/bin"
+  ln -sfn "$DOTFILES/system/silenciar-login-hyprland.sh" "$HOME/.local/bin/silenciar-login-hyprland.sh"
   # garante ~/.local/bin no PATH (bash e zsh)
   for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
     [[ -f "$rc" ]] || continue

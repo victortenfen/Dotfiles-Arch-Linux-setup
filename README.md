@@ -4,18 +4,42 @@ Minhas configs do Arch Linux (Hyprland + Waybar + Kitty + Rofi) com instalador a
 
 ## Assim que formatar em Arch Linux
 
-Com o Arch recém-instalado (internet funcionando, usuário criado):
+Com o Arch recém-instalado (internet funcionando, usuário criado, **GRUB** como bootloader):
 
 ```bash
-sudo pacman -S --needed git
-git clone https://github.com/SEU_USUARIO/dotfiles ~/dotfiles
+# 1. git e GitHub CLI (o repositório é privado: precisa de login para clonar)
+sudo pacman -S --needed git github-cli
+gh auth login                      # login pelo navegador
+
+# 2. baixar os dotfiles
+gh repo clone victortenfen/dotfiles ~/dotfiles
 cd ~/dotfiles
+
+# 3. instalar TUDO (sem --no-packages: só assim o login e o boot são configurados)
 ./install.sh
+
+# 4. reiniciar: login, boot silencioso e sessão do Hyprland só valem depois do reboot
+reboot
 ```
 
-O instalador atualiza o sistema, instala os pacotes de `packages/pacman.txt` e `packages/aur.txt`
-(instalando o `yay` se precisar), faz backup de configs antigas em `~/.dotfiles-backup/` e cria
-os links das configs em `~/.config`. No fim, abra um terminal novo.
+O instalador:
+- atualiza o sistema e instala os pacotes de `packages/pacman.txt` e `packages/aur.txt`
+  (instalando o `yay` se precisar);
+- faz backup de configs antigas em `~/.dotfiles-backup/` e cria os links das configs em `~/.config`
+  (e o tema `Waybar-Popup` em `~/.local/share/themes`);
+- **escopo de sistema** (pede `sudo`, fora da pasta pessoal):
+  - tela de login **ReGreet** com wallpaper (`greeter/instalar.sh` → `/etc/greetd/`);
+  - sessão **Hyprland silenciosa**, sem texto no TTY (`system/silenciar-login-hyprland.sh` →
+    `/usr/local/bin/hyprland-session`, `/usr/share/wayland-sessions/`, `NoExtract` no `/etc/pacman.conf`);
+  - **GRUB escondido** e kernel sem mensagens (`system/grub-quiet` + hook do pacman);
+  - ativa NetworkManager, bluetooth e greetd.
+
+> ⚠️ `./install.sh --no-packages` **só** refaz os links: não mexe no login nem no boot.
+> Para reaplicar só a parte de sistema depois:
+> `sudo bash ~/dotfiles/greeter/instalar.sh && sudo bash ~/dotfiles/system/silenciar-login-hyprland.sh && sudo /usr/local/bin/grub-quiet`
+
+Depois do reboot, confira: tela de login com wallpaper → sessão **Hyprland** → Waybar, som, brilho.
+Fica de fora do git (restaurar à mão): perfil do Firefox (use o Firefox Sync) e o vault do Obsidian.
 
 ## Dia a dia (um comando só)
 
@@ -50,6 +74,8 @@ packages/aur.txt      programas do AUR
 hypr/ waybar/ ...     cada pasta espelha o seu $HOME (ex.: waybar/.config/waybar/style.css)
 bin/.local/bin/dot    o comando `dot`
 dconf/settings.ini    configs do GTK/Dolphin (gerado pelo `dot save`)
+greeter/              tela de login ReGreet (configs, wallpaper e instalar.sh)
+system/               arquivos de sistema: sessão silenciosa, grub-quiet, greetd
 ```
 
 Para versionar uma config nova (ex.: kitty): crie `kitty/.config/kitty/kitty.conf`, adicione
