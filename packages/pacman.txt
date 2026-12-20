@@ -101,3 +101,5 @@ discord
 power-profiles-daemon
 steam
 yad
+virtualbox
+virtualbox-host-dkms
