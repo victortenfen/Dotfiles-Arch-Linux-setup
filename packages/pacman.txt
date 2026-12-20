@@ -113,3 +113,4 @@ timeshift       # "fotos" do sistema para voltar atrás depois de uma atualizaç
 gst-plugins-base  # codecs de áudio/vídeo (GStreamer)
 gst-plugins-good
 gst-plugins-bad
+hyprpolkitagent  # janela de senha para apps que pedem admin (Timeshift)

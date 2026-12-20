@@ -56,6 +56,8 @@ local menu        = "hyprlauncher"
      hl.exec_cmd("mako")
      hl.exec_cmd("hypridle")
      hl.exec_cmd("hyprpaper")
+     -- janela que pede a senha quando um app precisa de admin (Timeshift, etc.)
+     hl.exec_cmd("systemctl --user start hyprpolkitagent")
   end)
 
 
