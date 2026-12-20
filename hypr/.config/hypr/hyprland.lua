@@ -129,10 +129,12 @@ hl.config({
             color        = 0xee1a1a1a,
         },
 
+        -- Desfoque "vidro fosco": o que fica atrás das janelas/barra translúcidas
+        -- vira só cor, sem competir com o texto da frente
         blur = {
             enabled   = true,
-            size      = 3,
-            passes    = 1,
+            size      = 6,
+            passes    = 2,
             vibrancy  = 0.1696,
         },
     },
@@ -377,6 +379,14 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
+-- Waybar: desfoca o que fica atrás das cápsulas (só onde há cápsula, não na barra toda)
+hl.layer_rule({
+    name         = "waybar-blur",
+    match        = { namespace = "^waybar$" },
+    blur         = true,
+    ignore_alpha = 0.3,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({

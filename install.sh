@@ -92,12 +92,19 @@ enable_services() {
   say "Ativando serviços..."
   sudo systemctl enable --now NetworkManager.service 2>/dev/null || warn "NetworkManager não ativado."
   sudo systemctl enable --now bluetooth.service 2>/dev/null || warn "bluetooth não ativado."
-  if [[ -f "$DOTFILES/system/greetd-config.toml" ]]; then
+  # Login: ReGreet com wallpaper (greeter/instalar.sh) + sessão Hyprland silenciosa
+  if [[ -f "$DOTFILES/greeter/instalar.sh" ]]; then
+    sudo bash "$DOTFILES/greeter/instalar.sh" || warn "login (ReGreet) não foi instalado."
+  elif [[ -f "$DOTFILES/system/greetd-config.toml" ]]; then
     sudo install -Dm644 "$DOTFILES/system/greetd-config.toml" /etc/greetd/config.toml
+  fi
+  if [[ -f "$DOTFILES/system/silenciar-login-hyprland.sh" ]]; then
+    sudo bash "$DOTFILES/system/silenciar-login-hyprland.sh" || warn "login silencioso não foi aplicado."
+  else
     sudo install -Dm755 "$DOTFILES/system/hyprland-session" /usr/local/bin/hyprland-session
     sudo install -Dm644 "$DOTFILES/system/hyprland-session.desktop" /usr/share/wayland-sessions/hyprland-session.desktop
-    sudo systemctl enable greetd.service 2>/dev/null || warn "greetd não ativado."
   fi
+  sudo systemctl enable greetd.service 2>/dev/null || warn "greetd não ativado."
   if [[ -f "$DOTFILES/system/grub-quiet" ]]; then
     sudo install -Dm755 "$DOTFILES/system/grub-quiet" /usr/local/bin/grub-quiet
     sudo install -Dm644 "$DOTFILES/system/grub-quiet.hook" /etc/pacman.d/hooks/grub-quiet.hook

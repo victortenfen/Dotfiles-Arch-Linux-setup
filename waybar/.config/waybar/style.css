@@ -13,20 +13,33 @@ window#waybar {
     color: #e6e6e6;
 }
 
-/* Cápsulas: cinza escuro translúcido (ajuste o 0.45 para mais/menos transparência) */
+/* Cápsulas: TODAS seguem o mesmo modelo.
+   Transparência leve (0.82, a mesma das janelas GTK, kitty e rofi):
+   dá para ver o fundo, mas o texto continua sempre legível.
+   Ajuste o 0.82 para mais (↑) ou menos (↓) opaco. */
 #workspaces,
+#window,
 #clock,
 #tray,
 #sistema,
 #controles,
 #custom-power {
-    background: rgba(20, 20, 20, 0.45);
+    background: rgba(20, 20, 20, 0.82);
     color: #e6e6e6;
     padding: 0 12px;
     margin: 2px 0;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    transition: background 0.2s ease;
+}
+
+/* Mesmo realce ao passar o mouse em tudo que abre algo ao clicar */
+#clock:hover,
+#cpu:hover, #memory:hover, #temperature:hover,
+#backlight:hover, #pulseaudio:hover, #network:hover, #battery:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
 }
 
 /* Módulos dentro dos grupos: sem fundo próprio, só espaçamento */
@@ -34,6 +47,7 @@ window#waybar {
 #backlight, #pulseaudio, #network, #battery {
     background: transparent;
     padding: 0 8px;
+    margin: 3px 0;
 }
 
 /* ---------- Workspaces ---------- */
@@ -75,17 +89,15 @@ window#waybar {
     color: #ffffff;
 }
 
-/* ---------- Título da janela (sem cápsula) ---------- */
+/* ---------- Título da janela (cápsula some quando não há janela) ---------- */
 #window {
-    background: transparent;
-    border: none;
-    padding: 0 8px;
-    color: rgba(230, 230, 230, 0.8);
+    color: rgba(230, 230, 230, 0.9);
 }
 
 window#waybar.empty #window {
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
+    padding: 0;
 }
 
 /* ---------- Estados ---------- */
@@ -107,7 +119,7 @@ window#waybar.empty #window {
 }
 
 tooltip {
-    background: rgba(20, 20, 20, 0.85);
+    background: rgba(20, 20, 20, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 10px;
 }

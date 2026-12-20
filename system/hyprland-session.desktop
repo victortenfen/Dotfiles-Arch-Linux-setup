@@ -1,4 +1,7 @@
 [Desktop Entry]
-Name=Hyprland (login)
+Name=Hyprland
+Comment=Hyprland (login silencioso)
 Exec=/usr/local/bin/hyprland-session
 Type=Application
+DesktopNames=Hyprland
+Keywords=tiling;wayland;compositor;

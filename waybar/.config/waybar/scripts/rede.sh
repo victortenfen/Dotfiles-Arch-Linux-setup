@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Rede: abre o nmtui numa janela do kitty, com cores neutras e fundo translúcido
+# Rede: abre o nmtui numa janela do kitty, com cores neutras e fundo translúcido. Clicar de novo fecha.
+pkill -f 'kitty --class waybar-rede' && exit 0
 export NEWT_COLORS='
 root=white,black
 roottext=white,black
