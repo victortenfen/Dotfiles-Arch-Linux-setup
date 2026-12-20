@@ -44,6 +44,47 @@ O instalador:
 Depois do reboot, confira: tela de login com wallpaper → sessão **Hyprland** → Waybar, som, brilho.
 Fica de fora do git (restaurar à mão): perfil do Firefox (use o Firefox Sync) e o vault do Obsidian.
 
+## Se o sistema quebrar
+
+Vá do caso mais leve ao mais grave. Os snapshots do **Timeshift** são "fotos" diárias do sistema
+(programas e configurações). Eles **não** incluem a pasta pessoal: voltar o sistema não apaga seus arquivos.
+
+**1. O sistema abre, mas algo quebrou** (ex.: app parou depois de atualizar)
+Abra o Timeshift → escolha um snapshot de antes do problema → **Restaurar** → reinicie.
+
+**2. O Hyprland ou a tela de login não abrem**
+`Ctrl+Alt+F3` (terminal de texto), entre com usuário e senha e rode:
+```bash
+sudo timeshift --list        # mostra os snapshots numerados
+sudo timeshift --restore     # escolha o número; ele reinicia no fim
+```
+
+**3. O notebook nem chega ao login** (ex.: kernel quebrou)
+Aperte **Esc** ao ligar → *Opções avançadas para Arch Linux* (ou *Advanced options for Arch Linux*) → escolha o **`linux-lts`** (kernel reserva).
+Com o sistema aberto, siga o passo 1 ou 2.
+
+**4. Login gráfico quebrado e sem snapshot bom**
+`Ctrl+Alt+F3`, entre, e volte o login para o modo texto (tuigreet):
+```bash
+sudo cp ~/dotfiles/system/greetd-tuigreet-fallback.toml /etc/greetd/config.toml
+reboot
+```
+
+**5. Nada abre** → dar boot pelo pendrive do Arch, montar o disco e restaurar por lá (ou formatar e
+seguir "Assim que formatar" acima: configs e programas voltam pelo `install.sh`).
+
+**Antes de mexer em algo arriscado**, tire uma foto manual:
+```bash
+sudo timeshift --create --comments "antes de mexer no X"
+```
+
+Diagnóstico rápido:
+```bash
+systemctl --failed           # serviços com problema
+journalctl -b -p 3           # erros do boot atual
+journalctl -b -1 -p 3        # erros do boot anterior (o que quebrou)
+```
+
 ## Dia a dia (um comando só)
 
 | Comando | O que faz |
