@@ -114,3 +114,4 @@ gst-plugins-base  # codecs de áudio/vídeo (GStreamer)
 gst-plugins-good
 gst-plugins-bad
 hyprpolkitagent  # janela de senha para apps que pedem admin (Timeshift)
+cronie          # agendador: dispara os snapshots diários do Timeshift

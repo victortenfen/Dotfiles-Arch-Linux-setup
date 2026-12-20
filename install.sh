@@ -98,6 +98,8 @@ enable_services() {
   # manutenção automática: TRIM semanal do SSD e limpeza do cache de pacotes
   sudo systemctl enable --now fstrim.timer 2>/dev/null || warn "fstrim.timer não ativado."
   sudo systemctl enable --now paccache.timer 2>/dev/null || warn "paccache.timer não ativado (falta pacman-contrib?)."
+  # cron: é ele que dispara os snapshots agendados do Timeshift (sem ele, nada é feito)
+  sudo systemctl enable --now cronie.service 2>/dev/null || warn "cronie não ativado (snapshots do Timeshift não vão rodar)."
   # firewall: bloqueia conexões de fora, libera as de saída
   if command -v ufw >/dev/null; then
     sudo ufw default deny incoming >/dev/null && sudo ufw default allow outgoing >/dev/null \
