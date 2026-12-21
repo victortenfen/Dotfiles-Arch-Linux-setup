@@ -34,9 +34,10 @@ Na tela preta da ISO:
 loadkeys br-abnt2      # teclado brasileiro
 archinstall
 ```
-Atalho: com o arquivo `archinstall/user_configuration-vm.json` na VM, rode
-`archinstall --config user_configuration-vm.json` e o menu já vem preenchido
-(falta só o disco e o usuário). Sem ele, as escolhas no `archinstall` são:
+Atalho (menu já preenchido, falta só o disco e o usuário):
+```bash
+archinstall --config-url https://raw.githubusercontent.com/victortenfen/archinstall/main/vm.json
+``` Sem ele, as escolhas no `archinstall` são:
 
 | Opção | Escolha |
 |---|---|
