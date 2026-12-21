@@ -1,0 +1,6 @@
+# Atalhos pessoais (somam aos padrões do yazi)
+[mgr]
+prepend_keymap = [
+  # F: zipa cada arquivo/pasta selecionado (ou o que está sob o cursor) em <nome>.zip, na mesma pasta
+  { on = "F", run = '''shell -- for p in %s; do n="$(basename "$p")"; ( cd "$(dirname "$p")" && zip -qr "$n.zip" "$n" ); done''', desc = "Zipar seleção" },
+]
