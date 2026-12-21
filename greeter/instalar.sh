@@ -8,11 +8,11 @@ cd "$(dirname "$0")"
 BK=/etc/greetd/backup-$(date +%F-%H%M%S)
 echo ">> Backup dos arquivos atuais em $BK"
 mkdir -p "$BK"
-cp -a /etc/greetd/config.toml "$BK/"
-cp -a /etc/default/grub "$BK/grub"
+[ -f /etc/greetd/config.toml ] && cp -a /etc/greetd/config.toml "$BK/"
+[ -f /etc/default/grub ] && cp -a /etc/default/grub "$BK/grub"
 
-echo ">> Instalando ReGreet"
-pacman -S --needed --noconfirm greetd-regreet
+echo ">> Instalando greetd + ReGreet + sway"
+pacman -S --needed --noconfirm greetd greetd-regreet sway
 
 echo ">> Wallpaper do login"
 install -Dm644 archwallpaperazul.jpg /usr/share/backgrounds/greeter/archwallpaperazul.jpg
@@ -26,6 +26,14 @@ install -m644 config.toml       /etc/greetd/config.toml
 
 # Pastas de log/estado do ReGreet (lembra último usuário e sessão)
 install -d -o greeter -g greeter -m755 /var/log/regreet /var/cache/regreet /var/lib/regreet
+
+echo ">> Ativando a tela de login no boot"
+# greetd vira o display-manager.service (substitui o login de texto do tty1)
+systemctl enable greetd.service
+
+echo ">> Proteção: reativa o greetd se algum pacote desativá-lo ao ser removido"
+install -Dm755 greetd-guard      /usr/local/bin/greetd-guard
+install -Dm644 greetd-guard.hook /etc/pacman.d/hooks/greetd-guard.hook
 
 echo ">> Console do kernel silencioso"
 install -m644 99-quiet-console.conf /etc/sysctl.d/99-quiet-console.conf

@@ -1,0 +1,13 @@
+# /etc/pacman.d/hooks/greetd-guard.hook — depois de qualquer mudança de pacote,
+# confere se a tela de login (greetd) continua ativada (ver /usr/local/bin/greetd-guard).
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Conferindo se a tela de login (greetd) continua ativada...
+When = PostTransaction
+Exec = /usr/local/bin/greetd-guard

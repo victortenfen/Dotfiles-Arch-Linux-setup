@@ -72,6 +72,15 @@ sudo cp ~/dotfiles/system/greetd-tuigreet-fallback.toml /etc/greetd/config.toml
 reboot
 ```
 
+**4b. Ligou e caiu no login de texto (`archlinux login:`) em vez do ReGreet**
+O greetd foi desativado (em 20/12/2026 foi a remoção do `sysc-greet-sway`, que roda
+`systemctl disable greetd` ao sair). Entre ali mesmo com usuário e senha e rode:
+```bash
+sudo systemctl enable greetd && reboot
+```
+Para não acontecer de novo, o `greeter/instalar.sh` instala o hook `greetd-guard`: depois de
+qualquer `pacman`/`yay`, se nenhum login gráfico estiver ativado, ele reativa o greetd sozinho.
+
 **5. Nada abre** → dar boot pelo pendrive do Arch, montar o disco e restaurar por lá (ou formatar e
 seguir "Assim que formatar" acima: configs e programas voltam pelo `install.sh`).
 

@@ -1,0 +1,11 @@
+#!/bin/sh
+# /usr/local/bin/greetd-guard — garante que a tela de login (greetd + ReGreet) continue ativada.
+# Roda depois de toda instalação/remoção de pacote (hook do pacman /etc/pacman.d/hooks/greetd-guard.hook).
+# Motivo: alguns pacotes rodam "systemctl disable greetd" ao serem removidos
+# (o sysc-greet-sway fez isso em 20/12/2026 e o boot caiu no login de terminal do tty1).
+# Se outro gerenciador de login (sddm, gdm, ly...) foi ativado de propósito, não mexe.
+target=$(readlink /etc/systemd/system/display-manager.service 2>/dev/null)
+[ -n "$target" ] && [ -e "$target" ] && exit 0
+[ -e /usr/lib/systemd/system/greetd.service ] || exit 0
+systemctl enable greetd.service >/dev/null 2>&1 && echo "greetd-guard: tela de login (greetd) estava desativada; reativada."
+exit 0

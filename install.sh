@@ -128,6 +128,13 @@ enable_services() {
     sudo install -Dm644 "$DOTFILES/system/hyprland-session.desktop" /usr/share/wayland-sessions/hyprland-session.desktop
   fi
   sudo systemctl enable greetd.service 2>/dev/null || warn "greetd não ativado."
+  # proteção: se algum pacote desativar o greetd ao ser removido, o hook do pacman reativa
+  if [[ ! -f /etc/pacman.d/hooks/greetd-guard.hook && -f "$DOTFILES/greeter/greetd-guard" ]]; then
+    sudo install -Dm755 "$DOTFILES/greeter/greetd-guard" /usr/local/bin/greetd-guard
+    sudo install -Dm644 "$DOTFILES/greeter/greetd-guard.hook" /etc/pacman.d/hooks/greetd-guard.hook
+  fi
+  systemctl is-enabled --quiet greetd.service \
+    || warn "greetd NÃO está ativado: o boot vai cair no login de texto. Rode: sudo systemctl enable greetd"
   if [[ -f "$DOTFILES/system/grub-quiet" ]]; then
     sudo install -Dm755 "$DOTFILES/system/grub-quiet" /usr/local/bin/grub-quiet
     sudo install -Dm644 "$DOTFILES/system/grub-quiet.hook" /etc/pacman.d/hooks/grub-quiet.hook

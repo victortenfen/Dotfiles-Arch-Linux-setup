@@ -34,6 +34,9 @@ for p in sysc-greet-sway sysc-greet-sway-debug gslapper gslapper-debug yay-debug
 done
 if ((${#sobras[@]})); then
   sudo pacman -Rns --noconfirm "${sobras[@]}"
+  # ATENÇÃO: ao ser removido, o sysc-greet-sway roda "systemctl disable greetd" e o próximo
+  # boot cai no login de texto. Reativa o greetd (o ReGreet usa o mesmo serviço).
+  sudo systemctl enable greetd.service
 else
   echo "Nada para remover."
 fi

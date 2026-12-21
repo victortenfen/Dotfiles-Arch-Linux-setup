@@ -1,29 +1,22 @@
 #!/usr/bin/env bash
-# greeter-wall — usa uma imagem sua como fundo da tela de login (sysc-greet)
-#   greeter-wall ~/Downloads/foto.jpg   converte, guarda no repo e aplica
-#   greeter-wall                        reaplica a imagem guardada (útil após atualizar o pacote)
+# greeter-wall — usa uma imagem sua como fundo da tela de login (ReGreet)
+#   greeter-wall ~/Downloads/foto.jpg   converte, guarda no repo (greeter/archwallpaperazul.jpg) e aplica
+#   greeter-wall                        reaplica a imagem guardada no repo
 set -euo pipefail
 
 DOT="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
-SAVED="$DOT/system/greeter-wallpaper.png"
-WALL_DIR="${WALL_DIR:-/usr/share/sysc-greet/wallpapers}"
+SAVED="$DOT/greeter/archwallpaperazul.jpg"
+DEST=/usr/share/backgrounds/greeter/archwallpaperazul.jpg   # usado por regreet.toml e sway-regreet.conf
 SUDO="${SUDO-sudo}"
 
 if [[ $# -ge 1 ]]; then
   [[ -f "$1" ]] || { echo "arquivo não encontrado: $1"; exit 1; }
   IM="$(command -v magick || command -v convert || true)"
   [[ -n "$IM" ]] || { echo "falta o imagemagick (dot add imagemagick)"; exit 1; }
-  mkdir -p "$DOT/system"
-  "$IM" "$1" -resize '2560x1600>' "$SAVED"
-  echo "✔ Convertida e guardada em system/greeter-wallpaper.png"
+  "$IM" "$1" -resize '2560x1600>' -quality 92 "$SAVED"
+  echo "✔ Convertida e guardada em greeter/archwallpaperazul.jpg"
 fi
 
 [[ -f "$SAVED" ]] || { echo "nenhuma imagem guardada. uso: greeter-wall <imagem>"; exit 1; }
-[[ -d "$WALL_DIR" ]] || { echo "pasta $WALL_DIR não existe (sysc-greet instalado?)"; exit 1; }
-
-OWN=(); id greeter >/dev/null 2>&1 && OWN=(-o greeter -g greeter)
-n=0
-for f in "$WALL_DIR"/sysc-greet-*.png; do
-  $SUDO install "${OWN[@]}" -Dm644 "$SAVED" "$f"; n=$((n+1))
-done
-echo "✔ Fundo aplicado em $n temas da tela de login."
+$SUDO install -Dm644 "$SAVED" "$DEST"
+echo "✔ Fundo da tela de login atualizado (aparece no próximo login)."
