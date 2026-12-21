@@ -1,145 +1,163 @@
 # dotfiles
 
-Minhas configs do Arch Linux (Hyprland + Waybar + Kitty + Rofi) com instalador automático.
+My Arch Linux setup — **Hyprland + Waybar + Kitty + Rofi**, a ReGreet login screen, a silent boot,
+and a one-command installer that takes a fresh Arch install to the full desktop.
 
-## Assim que formatar em Arch Linux
+Feel free to use it, fork it, or steal bits of it.
 
-> Para instalar o Arch em si mais rápido, use a config pronta do archinstall: veja [`archinstall/`](archinstall/README.md).
+> **Heads up**
+> - Built for **Arch Linux** with **GRUB** on an Intel laptop (Iris Xe). Other hardware should work,
+>   but check `packages/pacman.txt` for drivers first.
+> - The installer changes **system files** too (login screen, boot, firewall), not just `~/.config`.
+>   Read [What the installer does](#what-the-installer-does) before running it.
+> - Script output and comments are in Brazilian Portuguese; the commands are the same for everyone.
+> - Want to keep your own changes? **Fork** first and clone your fork — `dot save` pushes to whatever
+>   repo you cloned.
 
-Com o Arch recém-instalado (internet funcionando, usuário criado, **GRUB** como bootloader):
+## Fresh install
+
+### 1. Install Arch (optional shortcut)
+
+My `archinstall` config lives in its own public repo, so the Arch ISO can fetch it directly:
+**[victortenfen/archinstall](https://github.com/victortenfen/archinstall)**.
 
 ```bash
-# 1. git e GitHub CLI (o repositório é privado: precisa de login para clonar)
-sudo pacman -S --needed git github-cli
-gh auth login                      # login pelo navegador
+loadkeys br-abnt2   # or your keyboard layout
+archinstall --config-url https://raw.githubusercontent.com/victortenfen/archinstall/main/vm.json
+```
 
-# 2. baixar os dotfiles
-gh repo clone victortenfen/dotfiles ~/dotfiles
+`vm.json` lets you pick the disk in the menu. (`notebook.json` wipes `/dev/nvme0n1` with my exact
+layout — only use it if that is what you want.) You still create your user in the menu; no passwords
+are stored anywhere. Any Arch install works, as long as you have **GRUB**, a user with `sudo` and
+internet.
+
+### 2. Install the dotfiles
+
+After rebooting into the new system:
+
+```bash
+sudo pacman -S --needed git
+git clone https://github.com/victortenfen/dotfiles ~/dotfiles
 cd ~/dotfiles
-
-# 3. instalar TUDO (sem --no-packages: só assim o login e o boot são configurados)
-./install.sh
-
-# 4. reiniciar: login, boot silencioso e sessão do Hyprland só valem depois do reboot
-reboot
+./install.sh      # full install: packages + configs + system setup
+reboot            # login screen, silent boot and the Hyprland session apply after a reboot
 ```
 
-O instalador:
-- atualiza o sistema e instala os pacotes de `packages/pacman.txt` e `packages/aur.txt`
-  (instalando o `yay` se precisar);
-- faz backup de configs antigas em `~/.dotfiles-backup/` e cria os links das configs em `~/.config`
-  (e o tema `Waybar-Popup` em `~/.local/share/themes`);
-- **escopo de sistema** (pede `sudo`, fora da pasta pessoal):
-  - tela de login **ReGreet** com wallpaper (`greeter/instalar.sh` → `/etc/greetd/`);
-  - sessão **Hyprland silenciosa**, sem texto no TTY (`system/silenciar-login-hyprland.sh` →
-    `/usr/local/bin/hyprland-session`, `/usr/share/wayland-sessions/`, `NoExtract` no `/etc/pacman.conf`);
-  - **GRUB escondido** e kernel sem mensagens (`system/grub-quiet` + hook do pacman);
-  - ativa NetworkManager, bluetooth e greetd;
-  - **manutenção e segurança:** TRIM semanal do SSD (`fstrim.timer`), limpeza do cache de pacotes
-    (`paccache.timer`), firewall `ufw` (bloqueia entrada, libera saída) e kernel reserva `linux-lts`
-    (Esc no boot → Opções avançadas).
+After the reboot you should land on the ReGreet login screen → **Hyprland** session → Waybar, sound,
+brightness, all working.
 
-> ⚠️ `./install.sh --no-packages` **só** refaz os links: não mexe no login nem no boot.
-> Para reaplicar só a parte de sistema depois:
-> `sudo bash ~/dotfiles/greeter/instalar.sh && sudo bash ~/dotfiles/system/silenciar-login-hyprland.sh && sudo /usr/local/bin/grub-quiet`
+> 🧪 Want to try it safely first? Test everything in a virtual machine: [TESTE-VM.md](TESTE-VM.md)
+> (in Portuguese).
 
-Depois do reboot, confira: tela de login com wallpaper → sessão **Hyprland** → Waybar, som, brilho.
-Fica de fora do git (restaurar à mão): perfil do Firefox (use o Firefox Sync) e o vault do Obsidian.
+## What the installer does
 
-> 🧪 Antes de formatar de verdade, teste tudo numa máquina virtual: veja [TESTE-VM.md](TESTE-VM.md).
+`./install.sh`:
 
-## Se o sistema quebrar
+- updates the system and installs everything in `packages/pacman.txt` and `packages/aur.txt`
+  (installing `yay` if needed);
+- backs up any existing configs to `~/.dotfiles-backup/` and **symlinks** the configs into
+  `~/.config` with GNU Stow (plus the `Waybar-Popup` GTK theme in `~/.local/share/themes`);
+- **system-wide changes** (asks for `sudo`):
+  - **ReGreet** login screen with wallpaper (`greeter/instalar.sh` → `/etc/greetd/`), plus a pacman
+    hook (`greetd-guard`) that re-enables greetd if some package ever disables it;
+  - a **silent Hyprland session** with no text on the TTY (`system/silenciar-login-hyprland.sh` →
+    `/usr/local/bin/hyprland-session`, `/usr/share/wayland-sessions/`, `NoExtract` in `/etc/pacman.conf`);
+  - **hidden GRUB menu** and a quiet kernel (`system/grub-quiet` + a pacman hook);
+  - enables NetworkManager, bluetooth, greetd, cron (for Timeshift snapshots) and libvirt;
+  - **maintenance & security:** weekly SSD TRIM (`fstrim.timer`), package cache cleanup
+    (`paccache.timer`), `ufw` firewall (deny incoming, allow outgoing) and a fallback `linux-lts`
+    kernel (press Esc at boot → Advanced options).
 
-Vá do caso mais leve ao mais grave. Os snapshots do **Timeshift** são "fotos" diárias do sistema
-(programas e configurações). Eles **não** incluem a pasta pessoal: voltar o sistema não apaga seus arquivos.
+`./install.sh --no-packages` **only** redoes the symlinks — it does not touch the login screen or
+boot. To re-apply just the system part later:
 
-**1. O sistema abre, mas algo quebrou** (ex.: app parou depois de atualizar)
-Abra o Timeshift → escolha um snapshot de antes do problema → **Restaurar** → reinicie.
-
-**2. O Hyprland ou a tela de login não abrem**
-`Ctrl+Alt+F3` (terminal de texto), entre com usuário e senha e rode:
 ```bash
-sudo timeshift --list        # mostra os snapshots numerados
-sudo timeshift --restore     # escolha o número; ele reinicia no fim
+sudo bash ~/dotfiles/greeter/instalar.sh
+sudo bash ~/dotfiles/system/silenciar-login-hyprland.sh
+sudo /usr/local/bin/grub-quiet
 ```
 
-**3. O notebook nem chega ao login** (ex.: kernel quebrou)
-Aperte **Esc** ao ligar → *Opções avançadas para Arch Linux* (ou *Advanced options for Arch Linux*) → escolha o **`linux-lts`** (kernel reserva).
-Com o sistema aberto, siga o passo 1 ou 2.
+Not included on purpose: browser profiles (passwords and cookies — use Firefox Sync), Obsidian vaults
+and caches, `pulse/cookie`.
 
-**4. Login gráfico quebrado e sem snapshot bom**
-`Ctrl+Alt+F3`, entre, e volte o login para o modo texto (tuigreet):
+## Daily use: the `dot` command
+
+| Command | What it does |
+|---|---|
+| `dot save` | Commits everything and pushes to GitHub (optional message: `dot save "tweak waybar"`) |
+| `dot add <pkg>` | Installs a package **and** adds it to the installer's list |
+| `dot pkgs` | Lists packages you installed that aren't in the list yet |
+| `dot sync` | Pulls changes from GitHub and re-applies the symlinks |
+| `dot link` | Redoes the symlinks |
+| `dot status` | Shows what changed |
+
+Files under `~/.config/...` are **symlinks** into this repo, so editing your Waybar config *is*
+editing the repo. Just `dot save` afterwards.
+
+To track a new app (e.g. foo): create `foo/.config/foo/foo.conf`, add `foo` to `STOW_PKGS` in
+`install.sh`, and run `dot link`.
+
+## Layout
+
+```
+install.sh            the installer
+packages/pacman.txt   packages from the official repos
+packages/aur.txt      packages from the AUR
+hypr/ waybar/ ...     each folder mirrors $HOME (e.g. waybar/.config/waybar/style.css)
+bin/.local/bin/dot    the `dot` command (plus `wall` / `greeter-wall` wallpaper helpers)
+dconf/settings.ini    GTK / Dolphin settings (generated by `dot save`)
+greeter/              ReGreet login screen: configs, wallpaper and instalar.sh
+system/               system files: silent session, grub-quiet, greetd fallback
+pacman/               user makepkg.conf (AUR builds without -debug packages)
+wallpapers/           wallpapers used by hyprpaper / hyprlock
+```
+
+## When something breaks
+
+Go from the mildest case to the worst. **Timeshift** snapshots are daily "photos" of the system
+(programs and settings). They do **not** include your home folder: restoring never deletes your files.
+
+**1. The system boots but something broke** (e.g. an app after an update)
+Open Timeshift → pick a snapshot from before the problem → **Restore** → reboot.
+
+**2. Hyprland or the login screen won't start**
+Press `Ctrl+Alt+F3` (text console), log in and run:
+```bash
+sudo timeshift --list        # numbered list of snapshots
+sudo timeshift --restore     # pick a number; it reboots at the end
+```
+
+**3. It doesn't even reach the login screen** (e.g. a broken kernel)
+Press **Esc** at power-on → *Advanced options for Arch Linux* → pick **`linux-lts`** (fallback kernel).
+Once you're in, follow step 1 or 2.
+
+**4. Graphical login broken and no good snapshot**
+`Ctrl+Alt+F3`, log in, and switch the login back to text mode (tuigreet):
 ```bash
 sudo cp ~/dotfiles/system/greetd-tuigreet-fallback.toml /etc/greetd/config.toml
 reboot
 ```
 
-**4b. Ligou e caiu no login de texto (`archlinux login:`) em vez do ReGreet**
-O greetd foi desativado (em 20/12/2026 foi a remoção do `sysc-greet-sway`, que roda
-`systemctl disable greetd` ao sair). Entre ali mesmo com usuário e senha e rode:
+**4b. Booted into the text login (`archlinux login:`) instead of ReGreet**
+greetd got disabled (some greeter packages run `systemctl disable greetd` when removed). Log in right
+there and run:
 ```bash
 sudo systemctl enable greetd && reboot
 ```
-Para não acontecer de novo, o `greeter/instalar.sh` instala o hook `greetd-guard`: depois de
-qualquer `pacman`/`yay`, se nenhum login gráfico estiver ativado, ele reativa o greetd sozinho.
+The `greetd-guard` hook installed by `greeter/instalar.sh` prevents this: after any `pacman`/`yay`
+run, if no graphical login is enabled, it re-enables greetd.
 
-**5. Nada abre** → dar boot pelo pendrive do Arch, montar o disco e restaurar por lá (ou formatar e
-seguir "Assim que formatar" acima: configs e programas voltam pelo `install.sh`).
+**5. Nothing works** → boot the Arch USB, mount the disk and fix it from there — or reinstall and
+follow [Fresh install](#fresh-install): configs and programs come back with `install.sh`.
 
-**Antes de mexer em algo arriscado**, tire uma foto manual:
+**Before doing something risky**, take a manual snapshot:
 ```bash
-sudo timeshift --create --comments "antes de mexer no X"
+sudo timeshift --create --comments "before messing with X"
 ```
 
-Diagnóstico rápido:
+Quick diagnostics:
 ```bash
-systemctl --failed           # serviços com problema
-journalctl -b -p 3           # erros do boot atual
-journalctl -b -1 -p 3        # erros do boot anterior (o que quebrou)
+systemctl --failed           # failed services
+journalctl -b -p 3           # errors from the current boot
+journalctl -b -1 -p 3        # errors from the previous boot (the one that broke)
 ```
-
-## Dia a dia (um comando só)
-
-| Comando | O que faz |
-|---|---|
-| `dot save` | Salva tudo e envia pro GitHub (aceita mensagem: `dot save "mudei a waybar"`) |
-| `dot add obsidian` | Instala um programa **e** coloca ele na lista do instalador |
-| `dot pkgs` | Mostra programas que você instalou e ainda não estão na lista |
-| `dot sync` | Baixa as mudanças do GitHub e reaplica os links |
-| `dot link` | Refaz os links das configs |
-
-Como funciona: os arquivos de `~/.config/...` são **links** para dentro desta pasta. Editou a
-Waybar? Você já editou o arquivo do repo. Só falta o `dot save`.
-
-## Primeira vez (publicar no GitHub)
-
-```bash
-cd ~/dotfiles
-git init -b main
-gh auth login                                   # login pelo navegador
-gh repo create dotfiles --private --source=. --push
-```
-
-Depois, instalar o dot nesta máquina: `./install.sh --no-packages`
-
-## Estrutura
-
-```
-install.sh            instalador
-packages/pacman.txt   programas dos repositórios oficiais
-packages/aur.txt      programas do AUR
-hypr/ waybar/ ...     cada pasta espelha o seu $HOME (ex.: waybar/.config/waybar/style.css)
-bin/.local/bin/dot    o comando `dot`
-dconf/settings.ini    configs do GTK/Dolphin (gerado pelo `dot save`)
-greeter/              tela de login ReGreet (configs, wallpaper e instalar.sh)
-system/               arquivos de sistema: sessão silenciosa, grub-quiet, greetd
-pacman/               makepkg.conf do usuário (AUR sem pacotes -debug)
-```
-
-Para versionar uma config nova (ex.: kitty): crie `kitty/.config/kitty/kitty.conf`, adicione
-`kitty` na lista `STOW_PKGS` do `install.sh` e rode `dot link`.
-
-## Não vai pro GitHub (de propósito)
-
-Perfil do Firefox (senhas e cookies!), cache do Obsidian, `pulse/cookie`. Use o **Firefox Sync**
-para o navegador. As suas notas do Obsidian: use um repositório separado (ou Obsidian Sync).

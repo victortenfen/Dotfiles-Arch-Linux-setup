@@ -1,11 +1,11 @@
 # archinstall
 
-A config do archinstall mora num repositório **público** próprio, para a ISO baixar direto:
+The archinstall config lives in its own **public** repo, so the Arch ISO can fetch it directly:
 <https://github.com/victortenfen/archinstall>
 
 ```bash
-# notebook (apaga o /dev/nvme0n1!)
+# my laptop layout (wipes /dev/nvme0n1!)
 archinstall --config-url https://raw.githubusercontent.com/victortenfen/archinstall/main/notebook.json
-# VM de teste
+# any machine / VM (you pick the disk in the menu)
 archinstall --config-url https://raw.githubusercontent.com/victortenfen/archinstall/main/vm.json
 ```

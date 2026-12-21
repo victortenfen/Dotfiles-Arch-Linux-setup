@@ -1,88 +1,88 @@
-# Testar o instalador numa máquina virtual
+# Test the installer in a virtual machine
 
-Objetivo: instalar um Arch **limpo** numa VM, seguir o README ("Assim que formatar") e conferir
-se tudo volta igual. Assim, o dia de formatar o notebook não tem surpresa.
+Goal: install a **clean** Arch in a VM, follow the [README](README.md#fresh-install) and check that
+everything comes back the same. That way there are no surprises on the day you reinstall your real
+machine.
 
-## 0. Preparar (uma vez só)
+## 0. Prepare (once)
 
 ```bash
-bash ~/dotfiles/system/instalar-vm.sh   # instala o virt-manager (pede a senha)
+bash ~/dotfiles/system/instalar-vm.sh   # installs virt-manager (asks for your password)
 ```
-Depois **saia e entre de novo** na sessão (ou reinicie). Imagem do Arch: baixe em
-<https://archlinux.org/download/> e confira o `sha256sum` (já existe uma em `~/Downloads/iso/`).
+Then **log out and back in** (or reboot). Get the Arch ISO from <https://archlinux.org/download/>
+and check its `sha256sum`.
 
-## 1. Criar a VM no virt-manager
+## 1. Create the VM in virt-manager
 
-Abra **Gerenciador de Máquinas Virtuais** (rofi) → botão **Criar nova VM**:
+Open **Virtual Machine Manager** → **Create a new virtual machine**:
 
-1. **Mídia de instalação local** → *Procurar* → *Procurar localmente* → escolha a `.iso`.
-   Se ele perguntar sobre permissão de pesquisa na pasta, responda **Sim**.
-   Sistema operacional: digite `Arch Linux` (se não achar, use *Generic Linux*).
-2. **Memória:** `4096` MB · **CPUs:** `4`.
-3. **Disco:** `40` GB.
-4. Nome: `arch-teste`. Marque **Personalizar configuração antes de instalar** → *Concluir*.
-5. Na tela de personalização:
-   - **Visão geral → Firmware:** `UEFI` (o notebook usa UEFI; sem isso o GRUB testado seria outro).
-   - **Vídeo:** modelo `Virtio` e marque **Aceleração 3D** (o Hyprland precisa).
-   - **Tela Spice:** *Tipo de escuta* = `Nenhum`, marque **OpenGL**.
-   - *Iniciar instalação*.
+1. **Local install media** → *Browse* → *Browse Local* → pick the `.iso`.
+   If it asks about search permissions on the folder, answer **Yes**.
+   Operating system: type `Arch Linux` (if it isn't listed, use *Generic Linux*).
+2. **Memory:** `4096` MB · **CPUs:** `4`.
+3. **Disk:** `40` GB.
+4. Name: `arch-test`. Tick **Customize configuration before install** → *Finish*.
+5. On the customization screen:
+   - **Overview → Firmware:** `UEFI` (so you test the same GRUB setup a real UEFI machine uses).
+   - **Video:** model `Virtio`, tick **3D acceleration** (Hyprland needs it).
+   - **Display Spice:** *Listen type* = `None`, tick **OpenGL**.
+   - *Begin Installation*.
 
-## 2. Instalar o Arch (dentro da VM)
+## 2. Install Arch (inside the VM)
 
-Na tela preta da ISO:
+On the ISO's black screen:
 ```bash
-loadkeys br-abnt2      # teclado brasileiro
-archinstall
-```
-Atalho (menu já preenchido, falta só o disco e o usuário):
-```bash
+loadkeys br-abnt2      # Brazilian keyboard; use your own layout
 archinstall --config-url https://raw.githubusercontent.com/victortenfen/archinstall/main/vm.json
-``` Sem ele, as escolhas no `archinstall` são:
+```
+The menu opens pre-filled; you only need to set the disk and your user. Without the config file, pick
+these in `archinstall`:
 
-| Opção | Escolha |
+| Option | Choice |
 |---|---|
-| Mirrors | Brazil |
-| Disk configuration | *Use a best-effort default partition layout* → disco da VM → `ext4` (só apaga o disco **virtual**) |
+| Mirrors | your country |
+| Disk configuration | *Use a best-effort default partition layout* → the VM's disk → `ext4` (only wipes the **virtual** disk) |
 | Bootloader | **Grub** |
 | Kernels | `linux` |
-| Hostname | `arch-teste` |
-| User account | um usuário com **sudo** (superuser) |
-| Profile | **Minimal** (o Hyprland vem do instalador dos dotfiles) |
+| Hostname | `arch-test` |
+| User account | a user with **sudo** (superuser) |
+| Profile | **Minimal** (Hyprland comes from the dotfiles installer) |
 | Audio | Pipewire |
 | Network configuration | **NetworkManager** |
-| Timezone | America/Sao_Paulo |
+| Timezone | yours |
 
-*Install* → no fim, *reboot*. Se voltar para a ISO: desligue a VM, em **Detalhes → SATA CDROM**
-clique em *Desconectar*, e ligue de novo.
+*Install* → *reboot* at the end. If it boots back into the ISO: shut the VM down, go to
+**Details → SATA CDROM**, click *Disconnect*, and start it again.
 
-## 3. Guardar um "ponto de partida" (vale muito a pena)
+## 3. Save a starting point (well worth it)
 
-Com o Arch limpo instalado e a VM **desligada**: clique com o botão direito na VM → **Clonar**.
-Se o teste der errado, apague a VM testada e clone de novo: você recomeça em 1 minuto,
-sem reinstalar o Arch.
+With clean Arch installed and the VM **shut down**: right-click the VM → **Clone**.
+If the test goes wrong, delete the tested VM and clone again: you're back at the start in a minute,
+without reinstalling Arch.
 
-## 4. Seguir o README
+## 4. Follow the README
 
-Entre com o usuário criado e faça **exatamente** o que está em "Assim que formatar em Arch Linux".
-No `gh auth login`, escolha *Login with a web browser*: ele mostra um código e um link; abra o link
-**no navegador do notebook** e digite o código.
+Log in with the user you created and do **exactly** what [Fresh install](README.md#fresh-install)
+says (`git clone` → `./install.sh` → `reboot`).
 
-## 5. Conferir (marque o que funcionou)
+## 5. Check (tick what worked)
 
-- [ ] `install.sh` terminou sem a lista "Pacotes que falharam" (se houver, anote os nomes)
-- [ ] Boot: GRUB escondido, sem texto (Esc mostra o menu com `linux-lts` em *Opções avançadas*)
-- [ ] Tela de login ReGreet com wallpaper
-- [ ] Sessão **Hyprland** sem "Welcome to Hyprland!" no terminal
-- [ ] Waybar igual à do notebook (cápsulas translúcidas, ícones, relógio)
-- [ ] Cliques da barra abrem **e fecham**: monitor, rede, áudio, energia
-- [ ] kitty translúcido, rofi (`SUPER+D`), wallpaper
+- [ ] `install.sh` finished without a "Pacotes que falharam" (failed packages) list — if there is
+      one, write the names down
+- [ ] Boot: hidden GRUB, no text (Esc shows the menu with `linux-lts` under *Advanced options*)
+- [ ] ReGreet login screen with wallpaper
+- [ ] **Hyprland** session with no "Welcome to Hyprland!" in the terminal
+- [ ] Waybar looks right (translucent pills, icons, clock)
+- [ ] Bar clicks open **and close**: monitor, network, audio, power
+- [ ] Translucent kitty, rofi (`SUPER+D`), wallpaper
 - [ ] `sudo ufw status` → *active*; `systemctl is-active fstrim.timer paccache.timer cronie`
-- [ ] Timeshift abre pedindo senha (agente polkit)
+- [ ] Timeshift opens and asks for a password (polkit agent)
 
-**Normal numa VM** (não é erro): sem bateria e sem brilho (janelas vazias ou com aviso),
-rede aparece como cabo (`enp1s0`), som pode não sair, Wi-Fi não existe.
+**Normal in a VM** (not a bug): no battery or brightness (empty popups or a warning), the network
+shows up as wired (`enp1s0`), sound may not play, there is no Wi-Fi.
 
-## Se a tela ficar preta ao entrar no Hyprland
+## If the screen goes black when Hyprland starts
 
-Desligue a VM → **Vídeo Virtio**: desmarque e marque de novo *Aceleração 3D*, confira o
-**OpenGL** na Tela Spice. Se continuar, `Ctrl+Alt+F3` na VM e veja `~/.cache/hyprland-session.log`.
+Shut the VM down → **Video Virtio**: untick and re-tick *3D acceleration*, and check **OpenGL** under
+Display Spice. If it still happens, press `Ctrl+Alt+F3` in the VM and look at
+`~/.cache/hyprland-session.log`.

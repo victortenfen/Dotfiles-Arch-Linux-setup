@@ -70,6 +70,19 @@ local menu        = "hyprlauncher"
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
+-- Nitidez em apps X11/XWayland (Steam, Unity Editor) com a tela em escala 1.5:
+-- o Hyprland para de esticar a imagem deles (force_zero_scaling, mais abaixo)
+-- e cada app passa a se desenhar já no tamanho certo.
+hl.env("STEAM_FORCE_DESKTOPUI_SCALING", "1.5")
+-- Apps Electron (Unity Hub, VS Code...) rodam nativos em Wayland, sem borrão
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+
+hl.config({
+    xwayland = {
+        force_zero_scaling = true,
+    },
+})
+
 
 -----------------------
 ----- PERMISSIONS -----
