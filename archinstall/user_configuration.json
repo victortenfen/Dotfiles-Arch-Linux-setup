@@ -1,0 +1,188 @@
+{
+  "archinstall-language": "English",
+  "script": "guided",
+  "hostname": "mestre",
+  "kernels": [
+    "linux",
+    "linux-lts"
+  ],
+  "bootloader_config": {
+    "bootloader": "Grub",
+    "uki": false,
+    "removable": true
+  },
+  "locale_config": {
+    "kb_layout": "br-abnt2",
+    "sys_lang": "pt_BR.UTF-8",
+    "sys_enc": "UTF-8"
+  },
+  "timezone": "America/Sao_Paulo",
+  "ntp": true,
+  "mirror_config": {
+    "custom_servers": [
+      {
+        "url": "https://br.mirrors.cicku.me/archlinux/$repo/os/$arch"
+      },
+      {
+        "url": "https://archlinux.c3sl.ufpr.br/$repo/os/$arch"
+      },
+      {
+        "url": "https://mirrors.ic.unicamp.br/archlinux/$repo/os/$arch"
+      },
+      {
+        "url": "https://mirror.ufscar.br/archlinux/$repo/os/$arch"
+      }
+    ],
+    "optional_repositories": [
+      "multilib"
+    ]
+  },
+  "pacman_config": {
+    "parallel_downloads": 5,
+    "color": true
+  },
+  "network_config": {
+    "type": "nm"
+  },
+  "app_config": {
+    "audio_config": {
+      "audio": "pipewire"
+    },
+    "bluetooth_config": {
+      "enabled": true
+    },
+    "power_management_config": {
+      "power_management": "power-profiles-daemon"
+    },
+    "firewall_config": {
+      "firewall": "ufw"
+    },
+    "fonts_config": {
+      "fonts": [
+        "noto-fonts",
+        "noto-fonts-emoji",
+        "noto-fonts-cjk",
+        "ttf-liberation"
+      ]
+    }
+  },
+  "profile_config": {
+    "profile": {
+      "main": "Minimal"
+    },
+    "gfx_driver": null,
+    "greeter": null
+  },
+  "swap": {
+    "enabled": false
+  },
+  "packages": [
+    "git",
+    "github-cli",
+    "stow",
+    "base-devel",
+    "intel-ucode",
+    "linux-headers",
+    "nano",
+    "openssh"
+  ],
+  "services": [],
+  "custom_commands": [],
+  "disk_config": {
+    "config_type": "default_layout",
+    "device_modifications": [
+      {
+        "device": "/dev/nvme0n1",
+        "wipe": true,
+        "partitions": [
+          {
+            "btrfs": [],
+            "dev_path": null,
+            "flags": [
+              "boot",
+              "esp"
+            ],
+            "fs_type": "fat32",
+            "mount_options": [],
+            "mountpoint": "/boot",
+            "obj_id": "a1c0e5f2-0b7e-4c51-9d1a-000000000001",
+            "size": {
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
+              "unit": "MiB",
+              "value": 1024
+            },
+            "start": {
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
+              "unit": "MiB",
+              "value": 1
+            },
+            "status": "create",
+            "type": "primary"
+          },
+          {
+            "btrfs": [],
+            "dev_path": null,
+            "flags": [
+              "swap"
+            ],
+            "fs_type": "linux-swap",
+            "mount_options": [],
+            "mountpoint": null,
+            "obj_id": "a1c0e5f2-0b7e-4c51-9d1a-000000000002",
+            "size": {
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
+              "unit": "MiB",
+              "value": 16384
+            },
+            "start": {
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
+              "unit": "MiB",
+              "value": 1025
+            },
+            "status": "create",
+            "type": "primary"
+          },
+          {
+            "btrfs": [],
+            "dev_path": null,
+            "flags": [],
+            "fs_type": "ext4",
+            "mount_options": [],
+            "mountpoint": "/",
+            "obj_id": "a1c0e5f2-0b7e-4c51-9d1a-000000000003",
+            "size": {
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
+              "unit": "MiB",
+              "value": 470976
+            },
+            "start": {
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
+              "unit": "MiB",
+              "value": 17409
+            },
+            "status": "create",
+            "type": "primary"
+          }
+        ]
+      }
+    ]
+  }
+}

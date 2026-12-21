@@ -4,6 +4,8 @@ Minhas configs do Arch Linux (Hyprland + Waybar + Kitty + Rofi) com instalador a
 
 ## Assim que formatar em Arch Linux
 
+> Para instalar o Arch em si mais rápido, use a config pronta do archinstall: veja [`archinstall/`](archinstall/README.md).
+
 Com o Arch recém-instalado (internet funcionando, usuário criado, **GRUB** como bootloader):
 
 ```bash
