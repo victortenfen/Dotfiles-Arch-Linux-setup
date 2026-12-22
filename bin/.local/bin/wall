@@ -8,13 +8,18 @@ CONF="$DOT/hypr/.config/hypr/hyprpaper.conf"
 [[ $# -eq 1 && -f "$1" ]] || { echo "uso: wall <imagem>"; exit 1; }
 
 mkdir -p "$DOT/wallpapers"
-nome="$(basename "$1" | tr " " "_")"
-[[ "$(readlink -f "$1")" == "$DOT/wallpapers/$nome" ]] || cp -f "$1" "$DOT/wallpapers/$nome"
+if [[ "$(dirname "$(readlink -f "$1")")" == "$DOT/wallpapers" ]]; then
+  nome="$(basename "$(readlink -f "$1")")"   # já está na pasta: usa como está
+else
+  nome="$(basename "$1" | tr " ," "__")"
+  cp -f "$1" "$DOT/wallpapers/$nome"
+fi
 
 # caminho pelo link ~/.config/hypr/wallpapers -> repo/wallpapers: funciona
 # em qualquer máquina e com o repo em qualquer pasta
 caminho="~/.config/hypr/wallpapers/$nome"
-sed -i "s|^\([[:space:]]*path = \).*|\1$caminho|" "$CONF"
+escapado="$(printf '%s' "$caminho" | sed 's/[\\&|]/\\&/g')"
+sed -i "s|^\([[:space:]]*path = \).*|\1$escapado|" "$CONF"
 
 # aplica na hora (se o hyprpaper estiver rodando)
 if hyprctl hyprpaper wallpaper ", $caminho, cover" >/dev/null 2>&1; then

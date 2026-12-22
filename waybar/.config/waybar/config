@@ -3,11 +3,14 @@
     "position": "top",
     "height": 34,
     "margin-top": 6,
-    "margin-left": 10,
-    "margin-right": 10,
-    "spacing": 6,
+    "margin-left": 7,
+    "margin-right": 7,
+    "spacing": 0,
+    "expand-left": true,
+    "expand-right": true,
     "modules-left": [
         "hyprland/workspaces",
+        "custom/wallpaper",
         "tray",
         "hyprland/window"
     ],
@@ -15,8 +18,13 @@
         "clock"
     ],
     "modules-right": [
-        "group/sistema",
-        "group/controles",
+        "cpu",
+        "memory",
+        "temperature",
+        "backlight",
+        "pulseaudio",
+        "network",
+        "battery",
         "custom/power"
     ],
     "hyprland/workspaces": {
@@ -31,6 +39,7 @@
         "on-scroll-down": "hyprctl dispatch workspace e+1"
     },
     "hyprland/window": {
+        "expand": true,
         "format": "{title}",
         "max-length": 40,
         "separate-outputs": true
@@ -40,24 +49,8 @@
         "format-alt": "󰃭  {:%A, %d de %B de %Y}",
         "tooltip-format": "<tt>{calendar}</tt>"
     },
-    "group/sistema": {
-        "orientation": "horizontal",
-        "modules": [
-            "cpu",
-            "memory",
-            "temperature"
-        ]
-    },
-    "group/controles": {
-        "orientation": "horizontal",
-        "modules": [
-            "backlight",
-            "pulseaudio",
-            "network",
-            "battery"
-        ]
-    },
     "cpu": {
+        "expand": true,
         "format": "󰻠  {usage}%",
         "interval": 3,
         "tooltip": true,
@@ -65,12 +58,14 @@
         "on-click": "$HOME/.config/waybar/scripts/monitor.sh"
     },
     "memory": {
+        "expand": true,
         "format": "󰍛  {percentage}%",
         "interval": 5,
         "tooltip-format": "Memória RAM\nEm uso: {used:0.1f} GiB de {total:0.1f} GiB\nSwap: {swapUsed:0.1f} GiB",
         "on-click": "$HOME/.config/waybar/scripts/monitor.sh"
     },
     "temperature": {
+        "expand": true,
         "format": "󰔏  {temperatureC}°C",
         "critical-threshold": 80,
         "interval": 5,
@@ -79,6 +74,7 @@
         "on-click": "$HOME/.config/waybar/scripts/monitor.sh"
     },
     "backlight": {
+        "expand": true,
         "format": "{icon}  {percent}%",
         "format-icons": [
             "󰃞",
@@ -90,6 +86,7 @@
         "on-click": "$HOME/.config/waybar/scripts/brilho.sh"
     },
     "pulseaudio": {
+        "expand": true,
         "format": "{icon}  {volume}%",
         "format-muted": "󰝟  Mudo",
         "format-icons": {
@@ -104,6 +101,7 @@
         "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
     },
     "network": {
+        "expand": true,
         "format-wifi": "󰖩  {essid}",
         "format-ethernet": "󰈀  {ifname}",
         "format-disconnected": "󰖪  Offline",
@@ -113,6 +111,7 @@
         "on-click": "$HOME/.config/waybar/scripts/rede.sh"
     },
     "battery": {
+        "expand": true,
         "states": {
             "warning": 25,
             "critical": 10
@@ -139,6 +138,13 @@
     "tray": {
         "icon-size": 16,
         "spacing": 8
+    },
+    "custom/wallpaper": {
+        "format": "󰸉",
+        "tooltip": true,
+        "tooltip-format": "Wallpaper\nClique: escolher (imagens e animados)\nBotão direito: desligar o animado",
+        "on-click": "$HOME/.local/bin/wengine",
+        "on-click-right": "$HOME/.local/bin/wengine off"
     },
     "custom/power": {
         "format": "󰐥",

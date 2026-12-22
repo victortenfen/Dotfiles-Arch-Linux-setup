@@ -21,33 +21,52 @@ window#waybar {
 #window,
 #clock,
 #tray,
-#sistema,
-#controles,
+#custom-wallpaper,
 #custom-power {
     background: rgba(20, 20, 20, 0.82);
     color: #e6e6e6;
     padding: 0 12px;
-    margin: 2px 0;
+    margin: 2px 3px; /* 3px de cada lado = 6px entre todas as cápsulas */
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.10);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
     transition: background 0.2s ease;
 }
 
+/* Cápsulas com vários módulos: [cpu memória temperatura] e
+   [brilho volume rede bateria]. Cada módulo é um pedaço da cápsula: o primeiro
+   e o último têm as pontas arredondadas. (O "group" da Waybar não serve aqui:
+   ele ignora o "expand", que é o que mantém os vãos iguais.) */
+#cpu, #memory, #temperature,
+#backlight, #pulseaudio, #network, #battery {
+    background: rgba(20, 20, 20, 0.82);
+    padding: 0 4px;
+    margin: 2px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    transition: background 0.2s ease;
+}
+
+#cpu, #backlight {
+    margin-left: 3px;
+    padding-left: 8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px 0 0 14px;
+}
+
+#temperature, #battery {
+    margin-right: 3px;
+    padding-right: 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 0 14px 14px 0;
+}
+
 /* Mesmo realce ao passar o mouse em tudo que abre algo ao clicar */
 #clock:hover,
 #cpu:hover, #memory:hover, #temperature:hover,
 #backlight:hover, #pulseaudio:hover, #network:hover, #battery:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
-}
-
-/* Módulos dentro dos grupos: sem fundo próprio, só espaçamento */
-#cpu, #memory, #temperature,
-#backlight, #pulseaudio, #network, #battery {
-    background: transparent;
-    padding: 0 8px;
-    margin: 3px 0;
+    background: rgba(55, 55, 55, 0.82);
 }
 
 /* ---------- Workspaces ---------- */
@@ -110,10 +129,12 @@ window#waybar.empty #window {
     color: rgba(230, 230, 230, 0.5);
 }
 
+#custom-wallpaper,
 #custom-power {
     padding: 0 14px;
 }
 
+#custom-wallpaper:hover,
 #custom-power:hover {
     background: rgba(255, 255, 255, 0.22);
 }

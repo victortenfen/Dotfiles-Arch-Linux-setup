@@ -1,0 +1,153 @@
+diff --git a/src/WallpaperEngine/Application/WallpaperApplication.cpp b/src/WallpaperEngine/Application/WallpaperApplication.cpp
+index c9107af..d57f1d3 100644
+--- a/src/WallpaperEngine/Application/WallpaperApplication.cpp
++++ b/src/WallpaperEngine/Application/WallpaperApplication.cpp
+@@ -1,3 +1,4 @@
++#include "WallpaperEngine/Data/LenientJson.h"
+ #include "WallpaperApplication.h"
+ 
+ #include "Steam/FileSystem/FileSystem.h"
+@@ -225,7 +226,7 @@ void WallpaperApplication::loadBackgrounds () {
+ 
+ ProjectUniquePtr WallpaperApplication::loadBackground (const std::string& bg) {
+     auto container = this->setupAssetLocator (bg);
+-    auto json = WallpaperEngine::Data::JSON::JSON::parse (container->readString ("project.json"));
++    auto json = WallpaperEngine::Data::JSON::JSON::parse (WallpaperEngine::Data::JSON::stripTrailingCommas (container->readString ("project.json")));
+ 
+     // when a background is loaded, reset the screenshot variables
+     // this allows taking screenshots after a background changes
+@@ -348,7 +349,7 @@ bool WallpaperApplication::preflightWallpaper (const std::string& path) {
+     try {
+ 	// avoid mutating state, just ensure project.json parses
+ 	auto container = this->setupAssetLocator (path);
+-	const auto json = WallpaperEngine::Data::JSON::JSON::parse (container->readString ("project.json"));
++	const auto json = WallpaperEngine::Data::JSON::JSON::parse (WallpaperEngine::Data::JSON::stripTrailingCommas (container->readString ("project.json")));
+ 	if (!json.contains ("type") || !json.contains ("file")) {
+ 	    sLog.error ("Preflight failed for ", path, ": missing required fields");
+ 	    return false;
+diff --git a/src/WallpaperEngine/Data/LenientJson.h b/src/WallpaperEngine/Data/LenientJson.h
+new file mode 100644
+index 0000000..64915a0
+--- /dev/null
++++ b/src/WallpaperEngine/Data/LenientJson.h
+@@ -0,0 +1,30 @@
++#pragma once
++
++#include <string>
++
++namespace WallpaperEngine::Data::JSON {
++/**
++ * Wallpaper Engine tolerates trailing commas in its JSON files, nlohmann::json does not.
++ * Blanks out commas directly followed by ] or }, leaving string contents untouched.
++ */
++inline std::string stripTrailingCommas (std::string text) {
++    bool inString = false;
++    for (std::size_t i = 0; i < text.size (); i++) {
++	if (inString) {
++	    if (text[i] == '\\') {
++		i++;
++	    } else if (text[i] == '"') {
++		inString = false;
++	    }
++	} else if (text[i] == '"') {
++	    inString = true;
++	} else if (text[i] == ',') {
++	    const auto next = text.find_first_not_of (" \t\r\n", i + 1);
++	    if (next != std::string::npos && (text[next] == ']' || text[next] == '}')) {
++		text[i] = ' ';
++	    }
++	}
++    }
++    return text;
++}
++} // namespace WallpaperEngine::Data::JSON
+diff --git a/src/WallpaperEngine/Data/Parsers/EffectParser.cpp b/src/WallpaperEngine/Data/Parsers/EffectParser.cpp
+index d3d9450..5b06110 100644
+--- a/src/WallpaperEngine/Data/Parsers/EffectParser.cpp
++++ b/src/WallpaperEngine/Data/Parsers/EffectParser.cpp
+@@ -1,3 +1,4 @@
++#include "WallpaperEngine/Data/LenientJson.h"
+ #include "EffectParser.h"
+ #include "MaterialParser.h"
+ 
+@@ -11,7 +12,7 @@ using namespace WallpaperEngine::Data::Parsers;
+ using namespace WallpaperEngine::Data::Model;
+ 
+ EffectUniquePtr EffectParser::load (const Project& project, const std::string& filename) {
+-    const auto effectJson = JSON::parse (project.assetLocator->readString (filename));
++    const auto effectJson = JSON::parse (WallpaperEngine::Data::JSON::stripTrailingCommas (project.assetLocator->readString (filename)));
+ 
+     return parse (effectJson, project);
+ }
+diff --git a/src/WallpaperEngine/Data/Parsers/MaterialParser.cpp b/src/WallpaperEngine/Data/Parsers/MaterialParser.cpp
+index 689fb80..a593e6b 100644
+--- a/src/WallpaperEngine/Data/Parsers/MaterialParser.cpp
++++ b/src/WallpaperEngine/Data/Parsers/MaterialParser.cpp
+@@ -1,3 +1,4 @@
++#include "WallpaperEngine/Data/LenientJson.h"
+ #include "MaterialParser.h"
+ 
+ #include "TextureParser.h"
+@@ -10,7 +11,7 @@ using namespace WallpaperEngine::Data::Parsers;
+ using namespace WallpaperEngine::Data::Model;
+ 
+ MaterialUniquePtr MaterialParser::load (const Project& project, const std::string& filename) {
+-    const auto materialJson = JSON::parse (project.assetLocator->readString (filename));
++    const auto materialJson = JSON::parse (WallpaperEngine::Data::JSON::stripTrailingCommas (project.assetLocator->readString (filename)));
+ 
+     return parse (materialJson, filename, project);
+ }
+diff --git a/src/WallpaperEngine/Data/Parsers/ModelParser.cpp b/src/WallpaperEngine/Data/Parsers/ModelParser.cpp
+index 9e90b44..cc5b96d 100644
+--- a/src/WallpaperEngine/Data/Parsers/ModelParser.cpp
++++ b/src/WallpaperEngine/Data/Parsers/ModelParser.cpp
+@@ -1,3 +1,4 @@
++#include "WallpaperEngine/Data/LenientJson.h"
+ #include "ModelParser.h"
+ #include "MaterialParser.h"
+ 
+@@ -11,7 +12,7 @@ using namespace WallpaperEngine::Data::Parsers;
+ using namespace WallpaperEngine::Data::Model;
+ 
+ ModelUniquePtr ModelParser::load (const Project& project, const std::string& filename) {
+-    const auto model = JSON::parse (project.assetLocator->readString (filename));
++    const auto model = JSON::parse (WallpaperEngine::Data::JSON::stripTrailingCommas (project.assetLocator->readString (filename)));
+ 
+     return parse (model, project, filename);
+ }
+diff --git a/src/WallpaperEngine/Data/Parsers/ObjectParser.cpp b/src/WallpaperEngine/Data/Parsers/ObjectParser.cpp
+index 51f92f3..94ef778 100644
+--- a/src/WallpaperEngine/Data/Parsers/ObjectParser.cpp
++++ b/src/WallpaperEngine/Data/Parsers/ObjectParser.cpp
+@@ -1,3 +1,4 @@
++#include "WallpaperEngine/Data/LenientJson.h"
+ #include "ObjectParser.h"
+ #include "EffectParser.h"
+ #include "MaterialParser.h"
+@@ -345,7 +346,7 @@ ParticleUniquePtr ObjectParser::parseParticle (const JSON& it, const Project& pr
+ 	if (!particleFile.empty ()) {
+ 	    try {
+ 		particleJson
+-		    = WallpaperEngine::Data::JSON::JSON::parse (project.assetLocator->readString (particleFile));
++		    = WallpaperEngine::Data::JSON::JSON::parse (WallpaperEngine::Data::JSON::stripTrailingCommas (project.assetLocator->readString (particleFile)));
+ 	    } catch (std::runtime_error& e) {
+ 		sLog.error ("Cannot load particle file: ", particleFile, " - ", e.what ());
+ 	    }
+diff --git a/src/WallpaperEngine/Data/Parsers/WallpaperParser.cpp b/src/WallpaperEngine/Data/Parsers/WallpaperParser.cpp
+index c108a0d..986e80e 100644
+--- a/src/WallpaperEngine/Data/Parsers/WallpaperParser.cpp
++++ b/src/WallpaperEngine/Data/Parsers/WallpaperParser.cpp
+@@ -1,3 +1,4 @@
++#include "WallpaperEngine/Data/LenientJson.h"
+ #include "WallpaperParser.h"
+ 
+ #include "ObjectParser.h"
+@@ -22,7 +23,7 @@ WallpaperUniquePtr WallpaperParser::parse (const JSON& file, Project& project) {
+ }
+ 
+ SceneUniquePtr WallpaperParser::parseScene (const JSON& file, Project& project) {
+-    const auto scene = JSON::parse (project.assetLocator->readString (file));
++    const auto scene = JSON::parse (WallpaperEngine::Data::JSON::stripTrailingCommas (project.assetLocator->readString (file)));
+     const auto camera = scene.require ("camera", "Scenes must have a camera section");
+     const auto general = scene.require ("general", "Scenes must have a general section");
+     const auto projection

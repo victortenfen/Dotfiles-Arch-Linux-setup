@@ -170,6 +170,14 @@ enable_services() {
   fi
 }
 
+# Motor dos wallpapers animados (comando wengine). Fica por último porque compila por alguns
+# minutos; se falhar, o resto do sistema já está pronto.
+install_wallpaperengine() {
+  say "Instalando o motor de wallpapers animados (demora alguns minutos)..."
+  "$DOTFILES/wallpaperengine/instalar.sh" \
+    || warn "linux-wallpaperengine não instalado. Tente depois: ~/dotfiles/wallpaperengine/instalar.sh"
+}
+
 FAILED=()
 if [[ $INSTALL_PACKAGES -eq 1 ]]; then
   install_pacman
@@ -177,6 +185,7 @@ if [[ $INSTALL_PACKAGES -eq 1 ]]; then
 fi
 link_dotfiles
 [[ $INSTALL_PACKAGES -eq 1 ]] && enable_services
+[[ $INSTALL_PACKAGES -eq 1 ]] && install_wallpaperengine
 
 echo
 if [[ ${#FAILED[@]} -gt 0 ]]; then

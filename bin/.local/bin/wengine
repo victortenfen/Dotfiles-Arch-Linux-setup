@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# wengine — escolhe o wallpaper: imagens da pasta ~/dotfiles/wallpapers (hyprpaper)
+#           ou animados do Wallpaper Engine (Steam)
+#   wengine                 menu (rofi) com os dois tipos
+#   wengine list            lista tudo
+#   wengine <id|nome>       aplica (basta parte do nome) e lembra no próximo login
+#   wengine start           reaplica o último escolhido (usado no autostart)
+#   wengine off             desliga o animado; volta a última imagem do hyprpaper
+#   wengine log             mostra o log (se algo não abrir)
+# Opções por variável:  WENGINE_FPS=30   WENGINE_SOM=1 (padrão: sem som)
+set -euo pipefail
+
+IMAGENS="$HOME/.config/hypr/wallpapers"   # link para a pasta wallpapers do repo
+STEAM="$HOME/.local/share/Steam/steamapps"
+WORKSHOP="$STEAM/workshop/content/431960"
+ASSETS="$STEAM/common/wallpaper_engine/assets"
+APP="$HOME/.local/opt/linux-wallpaperengine"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wengine/atual"
+UNIT=wengine
+
+erro() {
+  echo "$*" >&2
+  # aberto pela barra não há terminal: avisa por notificação
+  [[ -t 2 ]] || notify-send "Wallpaper" "$*" 2>/dev/null || true
+  exit 1
+}
+
+# Corrige defeitos de alguns wallpapers numa cópia local (não mexe na Steam).
+# Imprime a pasta que deve ser usada.
+preparar() {
+  python3 -I - "$WORKSHOP/$1" "${XDG_CACHE_HOME:-$HOME/.cache}/wengine/$1" <<'PY'
+import pathlib, shutil, struct, sys
+# id: [(texto original no scene.json, texto corrigido)]
+AJUSTES = {
+    # Arch Glitch: o logo vem uns 23 px à direita do centro
+    "3812888857": [(b"1951.54529 1088.25952 0.00000", b"1905.80790 1084.73070 0.00000")],
+}
+orig, copia = map(pathlib.Path, sys.argv[1:])
+def corrigir():
+    pkg = (orig / "scene.pkg").read_bytes()
+    pos = 0
+    def u32():
+        nonlocal pos
+        pos += 4
+        return struct.unpack_from("<I", pkg, pos - 4)[0]
+    def texto():
+        nonlocal pos
+        n = u32()
+        pos += n
+        return pkg[pos - n:pos].decode()
+    texto()
+    itens = {}
+    for _ in range(u32()):
+        nome = texto()
+        itens[nome] = (u32(), u32())
+    ini, tam = itens["scene.json"]
+    cena = pkg[pos + ini:pos + ini + tam]
+    for de, para in AJUSTES[orig.name]:
+        if de not in cena:
+            return orig          # o autor mudou o arquivo: usa o original
+        cena = cena.replace(de, para)
+    copia.mkdir(parents=True, exist_ok=True)
+    for nome in ("project.json", "scene.pkg"):
+        # cópia, não link: a engine recusa links para fora da pasta
+        (copia / nome).unlink(missing_ok=True)
+        shutil.copyfile(orig / nome, copia / nome)
+    (copia / "scene.json").write_bytes(cena)
+    return copia
+destino = orig
+if orig.name in AJUSTES:
+    try:
+        destino = corrigir()
+    except (OSError, KeyError, ValueError, struct.error):
+        pass
+print(destino)
+PY
+}
+
+# caminho <TAB> imagem <TAB> nome
+listar_imagens() {
+  find -L "$IMAGENS" -maxdepth 1 -type f \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.jxl' \) \
+    -printf '%p\timagem\t%f\n' 2>/dev/null | sort -f -t$'\t' -k3 || true
+}
+
+# id <TAB> tipo <TAB> título
+listar_animados() {
+  python3 -I - "$WORKSHOP" <<'PY'
+import json, pathlib, sys
+for f in sorted(pathlib.Path(sys.argv[1]).glob("*/project.json")):
+    try:
+        j = json.loads(f.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        continue
+    titulo = " ".join(str(j.get("title") or "sem nome").split())
+    print(f.parent.name, str(j.get("type") or "?").lower(), titulo, sep="\t")
+PY
+}
+
+listar() { listar_imagens; listar_animados | sort -f -t$'\t' -k3; }
+
+desligar() { systemctl --user stop "$UNIT" 2>/dev/null || true; rm -f "$STATE"; }
+
+aplicar() {
+  local id="$1" mon pasta args=()
+  [[ -x "$APP/linux-wallpaperengine" ]] || erro "Falta o linux-wallpaperengine. Rode: ~/dotfiles/wallpaperengine/instalar.sh"
+  [[ -d "$WORKSHOP/$id" ]] || erro "wallpaper $id não está baixado na Steam"
+
+  pasta="$(preparar "$id")"
+
+  [[ "${WENGINE_SOM:-0}" == 1 ]] || args+=(--silent)
+  while read -r mon; do
+    args+=(--screen-root "$mon" --bg "$pasta" --scaling fill)
+  done < <(hyprctl monitors | awk '/^Monitor /{print $2}')
+
+  systemctl --user stop "$UNIT" 2>/dev/null || true
+  systemctl --user reset-failed "$UNIT" 2>/dev/null || true
+  systemd-run --user --quiet --collect --unit="$UNIT" \
+    -p WorkingDirectory="$APP" -p Restart=on-failure -p RestartSec=2 \
+    -p StartLimitIntervalSec=60 -p StartLimitBurst=3 \
+    --setenv=WAYLAND_DISPLAY="$WAYLAND_DISPLAY" --setenv=XDG_SESSION_TYPE=wayland \
+    --setenv=HYPRLAND_INSTANCE_SIGNATURE="${HYPRLAND_INSTANCE_SIGNATURE:-}" \
+    --setenv=LD_LIBRARY_PATH="$APP/lib:$APP" \
+    "$APP/linux-wallpaperengine" --fps "${WENGINE_FPS:-30}" --assets-dir "$ASSETS" "${args[@]}"
+
+  # só dá certo se a camada aparecer na tela
+  for _ in {1..40}; do
+    hyprctl layers | grep -q 'namespace: linux-wallpaperengine' && return 0; sleep 0.25
+  done
+  systemctl --user stop "$UNIT" 2>/dev/null || true
+  erro "o wallpaper $id não abriu. Veja: wengine log"
+}
+
+escolher() {
+  local id="$1" saida
+  if [[ -f "$id" ]]; then   # imagem: quem aplica é o wall (hyprpaper)
+    saida="$("$(dirname "$(readlink -f "$0")")/wall" "$id" 2>&1)" || erro "$saida"
+    desligar
+    echo "✔ Aplicado: $(basename "$id")"
+    return
+  fi
+  aplicar "$id"
+  mkdir -p "$(dirname "$STATE")"; echo "$id" > "$STATE"
+  echo "✔ Aplicado: $(listar | awk -F'\t' -v i="$id" '$1==i{print $3}') ($id)"
+}
+
+case "${1:-}" in
+  "")
+    mapfile -t itens < <(listar)
+    [[ ${#itens[@]} -gt 0 ]] || erro "Nenhum wallpaper encontrado em $IMAGENS nem na Steam."
+    n="$(printf '%s\n' "${itens[@]}" \
+      | awk -F'\t' '{print ($2 == "imagem" ? "󰋩" : "󰎁") "  " $3}' \
+      | rofi -dmenu -i -no-custom -format i -p Wallpaper)" || exit 0
+    escolher "${itens[n]%%$'\t'*}" ;;
+  list|ls) listar | sed "s|^$IMAGENS/[^\t]*|-|" | column -t -s$'\t' ;;
+  start)
+    [[ -s "$STATE" ]] || exit 0
+    aplicar "$(<"$STATE")" ;;
+  off)
+    desligar; echo "✔ Desligado (volta o hyprpaper)." ;;
+  log) journalctl --user -u "$UNIT" -n 60 --no-pager ;;
+  -h|--help|help) sed -n '2,10s/^# \{0,1\}//p' "$0" ;;
+  *)
+    if [[ -d "$WORKSHOP/$1" ]]; then escolher "$1"; exit; fi
+    achados="$(listar | awk -F'\t' -v q="$*" 'index(tolower($3), tolower(q))')"
+    case "$(grep -c . <<<"$achados" || true)" in
+      0) erro "nenhum wallpaper com '$*'. Veja: wengine list" ;;
+      1) escolher "${achados%%$'\t'*}" ;;
+      *) echo "Mais de um combina; use o id:"; column -t -s$'\t' <<<"$achados"; exit 1 ;;
+    esac ;;
+esac

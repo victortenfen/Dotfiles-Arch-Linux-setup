@@ -56,6 +56,8 @@ local menu        = "hyprlauncher"
      hl.exec_cmd("mako")
      hl.exec_cmd("hypridle")
      hl.exec_cmd("hyprpaper")
+     -- wallpaper animado por cima do hyprpaper (último escolhido com o comando wengine)
+     hl.exec_cmd("$HOME/.local/bin/wengine start")
      -- janela que pede a senha quando um app precisa de admin (Timeshift, etc.)
      hl.exec_cmd("systemctl --user start hyprpolkitagent")
   end)

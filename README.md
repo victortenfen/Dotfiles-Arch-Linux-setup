@@ -101,6 +101,11 @@ write access to the repo you cloned: run `gh auth login` once on that machine.
 Files under `~/.config/...` are **symlinks** into this repo, so editing your Waybar config *is*
 editing the repo. Just `dot save` afterwards.
 
+**Wallpapers:** the picture button in Waybar (or the `wengine` command) opens one menu with the
+images in `wallpapers/` and the animated ones from Wallpaper Engine; right click turns the animated
+one off. For the animated ones, install Wallpaper Engine on Steam and subscribe to wallpapers in the
+Workshop. If they stop opening after a system update, run `~/dotfiles/wallpaperengine/instalar.sh`.
+
 To track a new app (e.g. foo): create `foo/.config/foo/foo.conf`, add `foo` to `STOW_PKGS` in
 `install.sh`, and run `dot link`.
 
@@ -117,7 +122,8 @@ greeter/              ReGreet login screen: configs, wallpaper and instalar.sh
 system/               system files: silent session, grub-quiet, greetd fallback
 pacman/               user makepkg.conf (AUR builds without -debug packages)
 shell/                shell functions (`y` opens yazi and cds to where you left it)
-wallpapers/           wallpapers used by hyprpaper / hyprlock
+wallpapers/           wallpapers used by hyprpaper / hyprlock (drop images here, they show up in the menu)
+wallpaperengine/      builds linux-wallpaperengine (animated Wallpaper Engine backgrounds)
 ```
 
 ## When something breaks
