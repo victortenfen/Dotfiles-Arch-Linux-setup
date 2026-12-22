@@ -11,8 +11,9 @@ mkdir -p "$DOT/wallpapers"
 nome="$(basename "$1" | tr " " "_")"
 [[ "$(readlink -f "$1")" == "$DOT/wallpapers/$nome" ]] || cp -f "$1" "$DOT/wallpapers/$nome"
 
-# caminho com ~ no lugar do $HOME (o conf fica igual em qualquer máquina)
-caminho="~/${DOT#"$HOME"/}/wallpapers/$nome"
+# caminho pelo link ~/.config/hypr/wallpapers -> repo/wallpapers: funciona
+# em qualquer máquina e com o repo em qualquer pasta
+caminho="~/.config/hypr/wallpapers/$nome"
 sed -i "s|^\([[:space:]]*path = \).*|\1$caminho|" "$CONF"
 
 # aplica na hora (se o hyprpaper estiver rodando)

@@ -37,11 +37,15 @@ After rebooting into the new system:
 
 ```bash
 sudo pacman -S --needed git
-git clone https://github.com/victortenfen/dotfiles ~/dotfiles
-cd ~/dotfiles
+cd                # go to your home folder (the repo must end up in ~/dotfiles)
+git clone https://github.com/victortenfen/dotfiles
+cd dotfiles
 ./install.sh      # full install: packages + configs + system setup
 reboot            # login screen, silent boot and the Hyprland session apply after a reboot
 ```
+
+> On a Brazilian ABNT2 keyboard `~` is a dead key (it waits to become `ã`): press `~` then **space**.
+> That's why the commands above avoid typing it.
 
 After the reboot you should land on the ReGreet login screen → **Hyprland** session → Waybar, sound,
 brightness, all working.
@@ -90,6 +94,9 @@ and caches, `pulse/cookie`.
 | `dot sync` | Pulls changes from GitHub and re-applies the symlinks |
 | `dot link` | Redoes the symlinks |
 | `dot status` | Shows what changed |
+
+Cloning and `dot sync` need no login (the repo is public). Only **pushing** (`dot save`) needs
+write access to the repo you cloned: run `gh auth login` once on that machine.
 
 Files under `~/.config/...` are **symlinks** into this repo, so editing your Waybar config *is*
 editing the repo. Just `dot save` afterwards.

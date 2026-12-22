@@ -81,6 +81,19 @@ says (`git clone` → `./install.sh` → `reboot`).
 **Normal in a VM** (not a bug): no battery or brightness (empty popups or a warning), the network
 shows up as wired (`enp1s0`), sound may not play, there is no Wi-Fi.
 
+## If you log in and land back on the login screen
+
+Hyprland crashed at start, usually because it found no config. Press `Ctrl+Alt+F3`, log in and check
+`ls -l ~/.config/hypr`: if it points to a folder that no longer exists (e.g. you cloned into the wrong
+folder and moved the repo later), run `./install.sh --no-packages` from the repo's **current** folder.
+It removes the broken links and creates them again.
+
+## If there is no wallpaper (only a dark blue background)
+
+The VM has no 3D acceleration: Hyprland still runs (in software), but `hyprpaper` cannot draw.
+Shut the VM down and redo step 1.5 (**Video Virtio → 3D acceleration** + **Display Spice → OpenGL**,
+*Listen type* `None`).
+
 ## If the screen goes black when Hyprland starts
 
 Shut the VM down → **Video Virtio**: untick and re-tick *3D acceleration*, and check **OpenGL** under

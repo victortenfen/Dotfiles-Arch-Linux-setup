@@ -69,8 +69,26 @@ backup_conflicts() {
   done < <(find "$DOTFILES/$pkg" -type f -print0)
 }
 
+# Apaga links quebrados que apontam para um repo que mudou de pasta (ex.: ~/~dotfiles -> ~/dotfiles).
+# Sem isso o stow não substitui o link velho e o Hyprland fica sem config (o login volta pra tela inicial).
+remove_stale_links() {
+  local d l
+  for d in "$HOME" "$HOME/.config" "$HOME/.local" "$HOME/.local/bin" "$HOME/.local/share" "$HOME/.local/share/themes"; do
+    [[ -d "$d" ]] || continue
+    while IFS= read -r -d '' l; do
+      warn "Link quebrado removido: ${l/#"$HOME"/~} -> $(readlink "$l")"
+      rm -f "$l"
+    done < <(find "$d" -maxdepth 1 -xtype l -lname '*dotfiles*' -print0)
+  done
+}
+
 link_dotfiles() {
   command -v stow >/dev/null || die "stow não instalado (sudo pacman -S stow)."
+  remove_stale_links
+  # pastas compartilhadas precisam ser pastas de verdade: se não existirem, o stow liga a pasta
+  # inteira para dentro do repo e tudo que os apps gravarem nela (ex.: ~/.local/share/hyprland)
+  # vai parar no repo
+  mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share/themes"
   say "Linkando configs com stow..."
   for pkg in "${STOW_PKGS[@]}"; do
     backup_conflicts "$pkg"
@@ -104,7 +122,14 @@ enable_services() {
   if command -v virsh >/dev/null; then
     sudo systemctl enable --now libvirtd.service 2>/dev/null || warn "libvirtd não ativado."
     sudo usermod -aG libvirt "$USER"
-    sudo virsh net-autostart default >/dev/null 2>&1 || true
+    if systemd-detect-virt --vm --quiet; then
+      # dentro de uma VM a rede "default" (192.168.122.0/24) colide com a rede do host:
+      # a VM perde a conexão com o host. Então não liga a rede NAT aqui.
+      sudo virsh net-autostart --disable default >/dev/null 2>&1 || true
+      sudo virsh net-destroy default >/dev/null 2>&1 || true
+    else
+      sudo virsh net-autostart default >/dev/null 2>&1 || true
+    fi
   fi
   # firewall: bloqueia conexões de fora, libera as de saída
   if command -v ufw >/dev/null; then
