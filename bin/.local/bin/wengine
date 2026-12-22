@@ -17,6 +17,8 @@ ASSETS="$STEAM/common/wallpaper_engine/assets"
 APP="$HOME/.local/opt/linux-wallpaperengine"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wengine/atual"
 UNIT=wengine
+FRAME="${XDG_CACHE_HOME:-$HOME/.cache}/wengine/login.jpg"   # frame do animado para a tela de login
+GREETER_WALL="$(dirname "$(readlink -f "$0")")/greeter-wall"
 
 erro() {
   echo "$*" >&2
@@ -99,7 +101,37 @@ PY
 
 listar() { listar_imagens; listar_animados | sort -f -t$'\t' -k3; }
 
-desligar() { systemctl --user stop "$UNIT" 2>/dev/null || true; rm -f "$STATE"; }
+# uma de cada vez: o systemctl desiste de todas se uma não existir
+parar() {
+  local u
+  for u in "$UNIT-login" "$UNIT"; do
+    systemctl --user stop "$u" 2>/dev/null || true
+    systemctl --user reset-failed "$u" 2>/dev/null || true
+  done
+}
+
+desligar() {
+  local img
+  parar
+  rm -f "$STATE"
+  # a tela de login volta para a imagem do hyprpaper
+  img="$(sed -n 's/^[[:space:]]*path = //p' "$HOME/.config/hypr/hyprpaper.conf" | head -n1)"
+  "$GREETER_WALL" --auto "${img/#\~/$HOME}" || true
+}
+
+# Espera (em segundo plano) o engine gravar o frame e o usa como fundo do login
+frame_no_login() {
+  systemd-run --user --quiet --collect --unit="$UNIT-login" bash -c '
+    ant=0
+    for _ in {1..60}; do
+      sleep 1
+      tam=$(stat -c %s "$1" 2>/dev/null || echo 0)
+      (( tam > 0 && tam == ant )) && exec "$2" --auto "$1"   # terminou de gravar
+      ant=$tam
+    done
+    echo "o engine não gravou o frame para o login" >&2; exit 1
+  ' _ "$FRAME" "$GREETER_WALL" || true
+}
 
 aplicar() {
   local id="$1" mon pasta args=()
@@ -113,19 +145,21 @@ aplicar() {
     args+=(--screen-root "$mon" --bg "$pasta" --scaling fill)
   done < <(hyprctl monitors | awk '/^Monitor /{print $2}')
 
-  systemctl --user stop "$UNIT" 2>/dev/null || true
-  systemctl --user reset-failed "$UNIT" 2>/dev/null || true
+  parar
+  mkdir -p "$(dirname "$FRAME")"; rm -f "$FRAME"
   systemd-run --user --quiet --collect --unit="$UNIT" \
     -p WorkingDirectory="$APP" -p Restart=on-failure -p RestartSec=2 \
     -p StartLimitIntervalSec=60 -p StartLimitBurst=3 \
     --setenv=WAYLAND_DISPLAY="$WAYLAND_DISPLAY" --setenv=XDG_SESSION_TYPE=wayland \
     --setenv=HYPRLAND_INSTANCE_SIGNATURE="${HYPRLAND_INSTANCE_SIGNATURE:-}" \
     --setenv=LD_LIBRARY_PATH="$APP/lib:$APP" \
-    "$APP/linux-wallpaperengine" --fps "${WENGINE_FPS:-30}" --assets-dir "$ASSETS" "${args[@]}"
+    "$APP/linux-wallpaperengine" --fps "${WENGINE_FPS:-30}" --assets-dir "$ASSETS" \
+    --screenshot "$FRAME" --screenshot-delay 90 "${args[@]}"
 
   # só dá certo se a camada aparecer na tela
   for _ in {1..40}; do
-    hyprctl layers | grep -q 'namespace: linux-wallpaperengine' && return 0; sleep 0.25
+    hyprctl layers | grep -q 'namespace: linux-wallpaperengine' && { frame_no_login; return 0; }
+    sleep 0.25
   done
   systemctl --user stop "$UNIT" 2>/dev/null || true
   erro "o wallpaper $id não abriu. Veja: wengine log"
@@ -158,7 +192,7 @@ case "${1:-}" in
     aplicar "$(<"$STATE")" ;;
   off)
     desligar; echo "✔ Desligado (volta o hyprpaper)." ;;
-  log) journalctl --user -u "$UNIT" -n 60 --no-pager ;;
+  log) journalctl --user -u "$UNIT" -u "$UNIT-login" -n 60 --no-pager ;;
   -h|--help|help) sed -n '2,10s/^# \{0,1\}//p' "$0" ;;
   *)
     if [[ -d "$WORKSHOP/$1" ]]; then escolher "$1"; exit; fi

@@ -2,12 +2,29 @@
 # greeter-wall — usa uma imagem sua como fundo da tela de login (ReGreet)
 #   greeter-wall ~/Downloads/foto.jpg   converte, guarda no repo (greeter/archwallpaperazul.jpg) e aplica
 #   greeter-wall                        reaplica a imagem guardada no repo
+#   greeter-wall --liberar              (uma vez) deixa o wengine/wall trocar o fundo do login sem senha
+#   greeter-wall --auto <imagem>        troca só o fundo do login, sem senha e sem mexer no repo
 set -euo pipefail
 
 DOT="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
 SAVED="$DOT/greeter/archwallpaperazul.jpg"
 DEST=/usr/share/backgrounds/greeter/archwallpaperazul.jpg   # usado por regreet.toml e sway-regreet.conf
 SUDO="${SUDO-sudo}"
+
+case "${1:-}" in
+  --liberar)
+    # só este arquivo passa a ser do usuário; a pasta e as configs continuam do root
+    $SUDO chown "$(id -un):" "$DEST"
+    echo "✔ O fundo do login agora acompanha o wallpaper."
+    exit ;;
+  --auto)
+    [[ -f "${2:-}" ]] || { echo "uso: greeter-wall --auto <imagem>" >&2; exit 1; }
+    [[ -w "$DEST" ]] || { echo "Fundo do login não atualizado. Rode uma vez: greeter-wall --liberar" >&2; exit 1; }
+    tmp="$(mktemp --suffix=.jpg)"; trap 'rm -f "$tmp"' EXIT
+    magick "$2[0]" -resize '2560x1600>' -quality 92 "$tmp"
+    cat "$tmp" > "$DEST"   # grava por cima: a pasta é do root
+    exit ;;
+esac
 
 if [[ $# -ge 1 ]]; then
   [[ -f "$1" ]] || { echo "arquivo não encontrado: $1"; exit 1; }
@@ -18,5 +35,5 @@ if [[ $# -ge 1 ]]; then
 fi
 
 [[ -f "$SAVED" ]] || { echo "nenhuma imagem guardada. uso: greeter-wall <imagem>"; exit 1; }
-$SUDO install -Dm644 "$SAVED" "$DEST"
+$SUDO install -o "$(id -un)" -Dm644 "$SAVED" "$DEST"
 echo "✔ Fundo da tela de login atualizado (aparece no próximo login)."

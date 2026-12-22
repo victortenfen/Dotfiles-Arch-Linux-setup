@@ -123,6 +123,9 @@ The picture button in Waybar (or the `wengine` command) opens one menu with both
 | `wengine off` | Turns the animated one off (same as right-clicking the button) |
 | `wengine list` / `wengine log` | Lists everything / shows the log if something doesn't open |
 
+The login screen follows the current wallpaper; for animated ones it shows a still frame. If yours was
+installed before this existed, run `greeter-wall --liberar` once (asks for the password).
+
 Animated wallpapers run muted at 30 fps. On a weak PC try `WENGINE_FPS=15 wengine`; for sound,
 `WENGINE_SOM=1 wengine`. Both only last until the next login.
 

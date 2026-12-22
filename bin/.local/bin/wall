@@ -27,4 +27,8 @@ if hyprctl hyprpaper wallpaper ", $caminho, cover" >/dev/null 2>&1; then
 else
   echo "Salvo em $nome. O hyprpaper não está rodando: ele aplica no próximo login."
 fi
+# a tela de login acompanha, a menos que haja um animado por cima
+if [[ ! -s "${XDG_STATE_HOME:-$HOME/.local/state}/wengine/atual" ]]; then
+  "$DOT/bin/.local/bin/greeter-wall" --auto "$DOT/wallpapers/$nome" || true
+fi
 echo "Dica: 'dot save' envia para o GitHub."

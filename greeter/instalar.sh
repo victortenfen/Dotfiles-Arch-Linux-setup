@@ -15,7 +15,8 @@ echo ">> Instalando greetd + ReGreet + sway"
 pacman -S --needed --noconfirm greetd greetd-regreet sway
 
 echo ">> Wallpaper do login"
-install -Dm644 archwallpaperazul.jpg /usr/share/backgrounds/greeter/archwallpaperazul.jpg
+# do usuário: assim o wengine/wall trocam o fundo do login sem senha
+install -o "${SUDO_USER:-root}" -Dm644 archwallpaperazul.jpg /usr/share/backgrounds/greeter/archwallpaperazul.jpg
 
 echo ">> Configs do greetd/ReGreet"
 install -m644 regreet.toml      /etc/greetd/regreet.toml
