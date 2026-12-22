@@ -93,6 +93,9 @@ It removes the broken links and creates them again.
 The VM has no 3D acceleration: Hyprland still runs (in software), but `hyprpaper` cannot draw.
 Shut the VM down and redo step 1.5 (**Video Virtio → 3D acceleration** + **Display Spice → OpenGL**,
 *Listen type* `None`).
+To confirm inside the VM: `sudo dmesg | grep features` must show `+virgl`. If it shows `-virgl` even
+with 3D ticked, open **Video Virtio → XML** and delete `device='virtio-vga'` from the `<model>` line:
+it pins the device without 3D and the checkbox is silently ignored.
 
 ## If the screen goes black when Hyprland starts
 

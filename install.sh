@@ -7,7 +7,7 @@ set -uo pipefail
 
 DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 BACKUP="$HOME/.dotfiles-backup/$(date +%F-%H%M%S)"
-STOW_PKGS=(hypr waybar pavucontrol kitty rofi mako gtk btop bin pacman yazi)   # cada pasta do repo = um "pacote" do stow
+STOW_PKGS=(hypr waybar pavucontrol kitty rofi mako gtk btop bin pacman yazi shell)   # cada pasta do repo = um "pacote" do stow
 INSTALL_PACKAGES=1
 [[ "${1:-}" == "--no-packages" ]] && INSTALL_PACKAGES=0
 
@@ -102,6 +102,9 @@ link_dotfiles() {
     [[ -f "$rc" ]] || continue
     grep -q 'dotfiles-path' "$rc" || \
       echo 'export PATH="$HOME/.local/bin:$PATH"  # dotfiles-path' >> "$rc"
+    # funções do repo (ex.: 'y' para o yazi) em shell/.config/shell/dotfiles.sh
+    grep -q 'dotfiles-shell' "$rc" || \
+      echo '[ -f "$HOME/.config/shell/dotfiles.sh" ] && . "$HOME/.config/shell/dotfiles.sh"  # dotfiles-shell' >> "$rc"
   done
   # restaura configurações do GTK/Dolphin, se houver dump salvo
   if command -v dconf >/dev/null && [[ -s "$DOTFILES/dconf/settings.ini" ]]; then
