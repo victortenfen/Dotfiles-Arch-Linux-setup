@@ -61,6 +61,8 @@ brightness, all working.
   (installing `yay` if needed);
 - backs up any existing configs to `~/.dotfiles-backup/` and **symlinks** the configs into
   `~/.config` with GNU Stow (plus the `Waybar-Popup` GTK theme in `~/.local/share/themes`);
+- installs **linux-wallpaperengine** in `~/.local/opt` for animated wallpapers: downloads the prebuilt
+  package from this repo's Releases (~114 MB) and only compiles it (10+ minutes) if that fails;
 - **system-wide changes** (asks for `sudo`):
   - **ReGreet** login screen with wallpaper (`greeter/instalar.sh` → `/etc/greetd/`), plus a pacman
     hook (`greetd-guard`) that re-enables greetd if some package ever disables it;
@@ -101,13 +103,32 @@ write access to the repo you cloned: run `gh auth login` once on that machine.
 Files under `~/.config/...` are **symlinks** into this repo, so editing your Waybar config *is*
 editing the repo. Just `dot save` afterwards.
 
-**Wallpapers:** the picture button in Waybar (or the `wengine` command) opens one menu with the
-images in `wallpapers/` and the animated ones from Wallpaper Engine; right click turns the animated
-one off. For the animated ones, install Wallpaper Engine on Steam and subscribe to wallpapers in the
-Workshop. If they stop opening after a system update, run `~/dotfiles/wallpaperengine/instalar.sh`.
-
 To track a new app (e.g. foo): create `foo/.config/foo/foo.conf`, add `foo` to `STOW_PKGS` in
 `install.sh`, and run `dot link`.
+
+## Wallpapers
+
+The picture button in Waybar (or the `wengine` command) opens one menu with both kinds:
+
+- **Images:** drop png/jpg/webp/jxl files in `~/dotfiles/wallpapers`. They are shown by hyprpaper.
+  `dot save` uploads that folder too, so keep private pictures out of it.
+- **Animated:** wallpapers from [Wallpaper Engine](https://store.steampowered.com/app/431960/) (paid,
+  on Steam). Install it, subscribe to wallpapers in the Workshop, and they appear in the menu. You
+  don't need to keep it open.
+
+| Command | What it does |
+|---|---|
+| `wengine` | Opens the menu (same as clicking the button) |
+| `wengine <name>` | Applies a wallpaper by name, part of it, or Workshop id |
+| `wengine off` | Turns the animated one off (same as right-clicking the button) |
+| `wengine list` / `wengine log` | Lists everything / shows the log if something doesn't open |
+
+Animated wallpapers run muted at 30 fps. On a weak PC try `WENGINE_FPS=15 wengine`; for sound,
+`WENGINE_SOM=1 wengine`. Both only last until the next login.
+
+If they stop opening after a system update, run `~/dotfiles/wallpaperengine/instalar.sh`. To publish
+a fresh prebuilt package (needs write access to the repo): `instalar.sh --force`, then
+`empacotar.sh`, both in `wallpaperengine/`, then `dot save`.
 
 ## Layout
 
@@ -123,7 +144,7 @@ system/               system files: silent session, grub-quiet, greetd fallback
 pacman/               user makepkg.conf (AUR builds without -debug packages)
 shell/                shell functions (`y` opens yazi and cds to where you left it)
 wallpapers/           wallpapers used by hyprpaper / hyprlock (drop images here, they show up in the menu)
-wallpaperengine/      builds linux-wallpaperengine (animated Wallpaper Engine backgrounds)
+wallpaperengine/      installs linux-wallpaperengine (prebuilt from Releases, or builds it); empacotar.sh publishes it
 ```
 
 ## When something breaks
