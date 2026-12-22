@@ -2,3 +2,4 @@
 # Exemplo: hyprshutdown (o SUPER+M já funciona sem ele, tem fallback)
 vscode
 antigravity
+jopdf
