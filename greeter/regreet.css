@@ -79,3 +79,14 @@ popover > contents {
     background-color: rgba(20, 20, 20, 0.85);
     border-radius: 14px;
 }
+
+/* Sem seletor de sessão: só existe o Hyprland, então a linha "Session" some.
+   Filhos visíveis da caixa: 3 = rótulo, 5 = lista, 7 = botão de digitar comando. */
+frame grid > label:nth-child(3):nth-last-child(n+5),
+frame grid > combobox:nth-child(5),
+frame grid > button:nth-child(7) {
+    opacity: 0;
+    min-height: 0;
+    padding: 0;
+    font-size: 0;
+}

@@ -25,6 +25,9 @@ install -m644 sway-regreet.conf /etc/greetd/sway-regreet.conf
 install -m755 start-greeter.sh  /etc/greetd/start-greeter.sh
 install -m644 config.toml       /etc/greetd/config.toml
 
+echo ">> Só Hyprland no login (sem opção Sway)"
+bash so-hyprland.sh
+
 # Pastas de log/estado do ReGreet (lembra último usuário e sessão)
 install -d -o greeter -g greeter -m755 /var/log/regreet /var/cache/regreet /var/lib/regreet
 
