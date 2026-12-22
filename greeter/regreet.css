@@ -46,6 +46,21 @@ button:hover {
     background-color: rgba(40, 40, 40, 0.55);
 }
 
+/* O GTK desenha por cima um contorno azul no item em foco e nas seleções: tudo branco */
+* {
+    outline-color: rgba(255, 255, 255, 0.55);
+}
+
+selection,
+row:selected {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+entry.error:focus-within {
+    outline-color: rgba(200, 110, 110, 0.7);
+}
+
 button.suggested-action {
     background-color: rgba(255, 255, 255, 0.16);
 }

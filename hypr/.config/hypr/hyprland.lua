@@ -55,7 +55,8 @@ local menu        = "hyprlauncher"
      hl.exec_cmd("waybar")
      hl.exec_cmd("mako")
      hl.exec_cmd("hypridle")
-     hl.exec_cmd("hyprpaper")
+     -- hyprpaper; com um animado escolhido, sobe com a mesma imagem da tela de login
+     hl.exec_cmd("$HOME/.local/bin/wengine hyprpaper")
      -- wallpaper animado por cima do hyprpaper (último escolhido com o comando wengine)
      hl.exec_cmd("$HOME/.local/bin/wengine start")
      -- janela que pede a senha quando um app precisa de admin (Timeshift, etc.)
@@ -237,7 +238,7 @@ hl.config({
         force_default_wallpaper  = 0,          -- sem wallpaper padrão do Hyprland
         disable_hyprland_logo    = true,       -- sem logo/anime girl antes do hyprpaper carregar
         disable_splash_rendering = true,       -- sem texto de splash
-        background_color         = 0xff011930, -- azul do archwallpaperazul enquanto o hyprpaper sobe
+        background_color         = 0xff000000, -- preto enquanto o hyprpaper sobe
     },
 })
 

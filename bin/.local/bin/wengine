@@ -5,6 +5,7 @@
 #   wengine list            lista tudo
 #   wengine <id|nome>       aplica (basta parte do nome) e lembra no próximo login
 #   wengine start           reaplica o último escolhido (usado no autostart)
+#   wengine hyprpaper       abre o hyprpaper já com a imagem da tela de login (usado no autostart)
 #   wengine off             desliga o animado; volta a última imagem do hyprpaper
 #   wengine log             mostra o log (se algo não abrir)
 # Opções por variável:  WENGINE_FPS=30   WENGINE_SOM=1 (padrão: sem som)
@@ -18,6 +19,7 @@ APP="$HOME/.local/opt/linux-wallpaperengine"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wengine/atual"
 UNIT=wengine
 FRAME="${XDG_CACHE_HOME:-$HOME/.cache}/wengine/login.jpg"   # frame do animado para a tela de login
+LOGIN=/usr/share/backgrounds/greeter/archwallpaperazul.jpg   # fundo atual da tela de login
 GREETER_WALL="$(dirname "$(readlink -f "$0")")/greeter-wall"
 
 erro() {
@@ -116,7 +118,22 @@ desligar() {
   rm -f "$STATE"
   # a tela de login volta para a imagem do hyprpaper
   img="$(sed -n 's/^[[:space:]]*path = //p' "$HOME/.config/hypr/hyprpaper.conf" | head -n1)"
+  # o hyprpaper pode ter subido com o frame do animado (abrir_hyprpaper)
+  hyprctl hyprpaper wallpaper ", $img, cover" >/dev/null 2>&1 || true
   "$GREETER_WALL" --auto "${img/#\~/$HOME}" || true
+}
+
+# Com um animado escolhido, o hyprpaper sobe com a mesma imagem da tela de login:
+# a estática da configuração não aparece enquanto o animado carrega.
+abrir_hyprpaper() {
+  local conf="$HOME/.config/hypr/hyprpaper.conf" dir
+  dir="$(dirname "$FRAME")"
+  # cópia: o arquivo do login é regravado logo depois que o animado abre
+  if [[ -s "$STATE" && -s "$LOGIN" ]] && mkdir -p "$dir" && cp "$LOGIN" "$dir/fundo.jpg" \
+    && sed "s|^\([[:space:]]*path = \).*|\1$dir/fundo.jpg|" "$conf" > "$dir/hyprpaper.conf"; then
+    exec hyprpaper -c "$dir/hyprpaper.conf"
+  fi
+  exec hyprpaper
 }
 
 # Espera (em segundo plano) o engine gravar o frame e o usa como fundo do login
@@ -190,10 +207,11 @@ case "${1:-}" in
   start)
     [[ -s "$STATE" ]] || exit 0
     aplicar "$(<"$STATE")" ;;
+  hyprpaper) abrir_hyprpaper ;;
   off)
     desligar; echo "✔ Desligado (volta o hyprpaper)." ;;
   log) journalctl --user -u "$UNIT" -u "$UNIT-login" -n 60 --no-pager ;;
-  -h|--help|help) sed -n '2,10s/^# \{0,1\}//p' "$0" ;;
+  -h|--help|help) sed -n '2,11s/^# \{0,1\}//p' "$0" ;;
   *)
     if [[ -d "$WORKSHOP/$1" ]]; then escolher "$1"; exit; fi
     achados="$(listar | awk -F'\t' -v q="$*" 'index(tolower($3), tolower(q))')"
