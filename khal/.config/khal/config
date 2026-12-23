@@ -1,0 +1,20 @@
+# Calendário no terminal (khal). O vdirsyncer sincroniza a pasta abaixo com o Google (comando: agenda conectar)
+[calendars]
+[[pessoal]]
+path = ~/.local/share/calendars/pessoal
+color = white
+
+[locale]
+timeformat = %H:%M
+dateformat = %d/%m
+longdateformat = %d/%m/%Y
+datetimeformat = %d/%m %H:%M
+longdatetimeformat = %d/%m/%Y %H:%M
+firstweekday = 6
+
+[default]
+default_calendar = pessoal
+highlight_event_days = True
+
+[view]
+frame = color

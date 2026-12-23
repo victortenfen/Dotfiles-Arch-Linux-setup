@@ -18,8 +18,8 @@ window#waybar {
    dá para ver o fundo, mas o texto continua sempre legível.
    Ajuste o 0.82 para mais (↑) ou menos (↓) opaco. */
 #workspaces,
-#window,
 #clock,
+#custom-data,
 #tray,
 #custom-wallpaper,
 #custom-power {
@@ -63,7 +63,7 @@ window#waybar {
 }
 
 /* Mesmo realce ao passar o mouse em tudo que abre algo ao clicar */
-#clock:hover,
+#clock:hover, #custom-data:hover,
 #cpu:hover, #memory:hover, #temperature:hover,
 #backlight:hover, #pulseaudio:hover, #network:hover, #battery:hover {
     background: rgba(55, 55, 55, 0.82);
@@ -106,17 +106,6 @@ window#waybar {
 #workspaces button.urgent {
     background: rgba(255, 255, 255, 0.4);
     color: #ffffff;
-}
-
-/* ---------- Título da janela (cápsula some quando não há janela) ---------- */
-#window {
-    color: rgba(230, 230, 230, 0.9);
-}
-
-window#waybar.empty #window {
-    background: transparent;
-    border: 1px solid transparent;
-    padding: 0;
 }
 
 /* ---------- Estados ---------- */

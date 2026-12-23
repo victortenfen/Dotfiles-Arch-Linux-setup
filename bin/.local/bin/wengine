@@ -197,11 +197,13 @@ escolher() {
 
 case "${1:-}" in
   "")
+    pkill -f '^rofi .*-p Wallpaper' && exit 0   # clicar de novo fecha
     mapfile -t itens < <(listar)
     [[ ${#itens[@]} -gt 0 ]] || erro "Nenhum wallpaper encontrado em $IMAGENS nem na Steam."
     n="$(printf '%s\n' "${itens[@]}" \
       | awk -F'\t' '{print ($2 == "imagem" ? "󰋩" : "󰎁") "  " $3}' \
-      | rofi -dmenu -i -no-custom -format i -p Wallpaper)" || exit 0
+      | rofi -dmenu -i -no-custom -format i -p Wallpaper \
+          -theme-str '* {bg: rgba(20, 20, 20, 0.92);}')" || exit 0
     escolher "${itens[n]%%$'\t'*}" ;;
   list|ls) listar | sed "s|^$IMAGENS/[^\t]*|-|" | column -t -s$'\t' ;;
   start)

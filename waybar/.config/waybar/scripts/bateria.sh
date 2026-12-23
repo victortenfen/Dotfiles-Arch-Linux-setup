@@ -51,7 +51,7 @@ if command -v powerprofilesctl >/dev/null 2>&1; then
   btns=(--button='Economia:10' --button='Equilibrado:11' --button='Desempenho:12' --button='Fechar:0')
 fi
 
-yad --title=Bateria --text="$txt" --text-align=left --width=380 "${btns[@]}" 2>/dev/null
+yad --title=Bateria --css='window, dialog, .background { background-color: rgba(20, 20, 20, 0.92); }' --text="$txt" --text-align=left --width=380 "${btns[@]}" 2>/dev/null
 case $? in
   10) powerprofilesctl set power-saver ;;
   11) powerprofilesctl set balanced ;;

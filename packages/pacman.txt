@@ -129,3 +129,6 @@ sdl2-compat
 glm
 wayland-protocols
 fftw
+khal                     # calendário no terminal (clique na data da Waybar)
+vdirsyncer               # sincroniza o khal com o Google Agenda
+python-aiohttp-oauthlib  # login do Google no vdirsyncer

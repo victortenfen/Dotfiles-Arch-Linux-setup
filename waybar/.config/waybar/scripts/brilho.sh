@@ -17,7 +17,8 @@ if [[ -n "$bat" ]]; then
   info="Bateria ${cap}%  ·  ${st}"$'\n'"Brilho da tela"
 fi
 
-yad --scale --title=Brilho --text="$info" --text-align=center \
+yad --scale --title=Brilho --css='window, dialog, .background { background-color: rgba(20, 20, 20, 0.92); }' \
+    --text="$info" --text-align=center \
     --min-value=5 --max-value=100 --value="$cur" --step=5 --print-partial \
     --width=380 --button='Fechar:0' 2>/dev/null |
   while read -r v; do brightnessctl -q set "${v}%"; done

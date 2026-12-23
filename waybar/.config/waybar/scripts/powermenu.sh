@@ -10,7 +10,7 @@ opcoes="󰌾  Bloquear
 󰅖  Cancelar"
 
 escolha=$(printf '%s' "$opcoes" | rofi -dmenu -i -no-custom -p "Energia" \
-  -theme-str 'window {width: 260px;} listview {lines: 6;} inputbar {enabled: false;}')
+  -theme-str '* {bg: rgba(20, 20, 20, 0.92);} window {width: 260px;} listview {lines: 6;} inputbar {enabled: false;}')
 
 case "$escolha" in
   *Bloquear*)  loginctl lock-session ;;

@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# agenda — calendário no terminal (khal), sincronizado com o Google Agenda (vdirsyncer)
+#   agenda            abre o calendário
+#   agenda conectar   liga à conta Google (uma vez em cada computador)
+#   agenda sync       sincroniza agora
+set -uo pipefail
+CONF="$HOME/.config/vdirsyncer/config"      # tem segredo: fica fora dos dotfiles
+DADOS="$HOME/.local/share/calendars/pessoal"
+LOG="$HOME/.local/state/agenda-sync.log"
+mkdir -p "$DADOS" "$(dirname "$LOG")"
+
+precisa() {
+  command -v "$1" >/dev/null && return
+  echo "Falta o $1. Instale com:"
+  echo "  sudo pacman -Syu --needed khal vdirsyncer python-aiohttp-oauthlib"
+  return 1
+}
+
+sincronizar() {
+  [[ -f "$CONF" ]] || return 0
+  # flock: duas sincronizações ao mesmo tempo se atrapalham
+  if ! flock "$LOG.lock" timeout 60 vdirsyncer sync </dev/null >"$LOG" 2>&1; then
+    notify-send -a Agenda "Agenda não sincronizou" "Detalhes: $LOG"
+    return 1
+  fi
+}
+
+conectar() {
+  precisa khal && precisa vdirsyncer || return 1
+  if [[ -f "$CONF" ]]; then
+    read -rp "Já existe $CONF. Substituir? [s/N] " r
+    [[ "$r" == [sS] ]] || return 0
+    cp -p "$CONF" "$CONF.antigo"
+  fi
+  local email id segredo
+  read -rp "E-mail do Google: " email
+  read -rp "ID do cliente OAuth: " id
+  read -rsp "Chave secreta do cliente (não aparece na tela): " segredo; echo
+  [[ -n "$email" && -n "$id" && -n "$segredo" ]] || { echo "Faltou preencher algo."; return 1; }
+  mkdir -p "$(dirname "$CONF")"
+  (umask 077; cat > "$CONF" <<FIM
+[general]
+status_path = "~/.local/share/vdirsyncer/status/"
+
+[pair agenda]
+a = "local"
+b = "google"
+collections = [["pessoal", "pessoal", "$email"]]
+# mesmo evento mudado nos dois lados: vale o do Google
+conflict_resolution = "b wins"
+
+[storage local]
+type = "filesystem"
+path = "~/.local/share/calendars/"
+fileext = ".ics"
+
+[storage google]
+type = "google_calendar"
+token_file = "~/.local/share/vdirsyncer/google-token"
+client_id = "$id"
+client_secret = "$segredo"
+FIM
+  )
+  chmod 600 "$CONF"
+  echo "Vai abrir o navegador para você autorizar a conta."
+  vdirsyncer discover agenda && vdirsyncer sync && echo "Pronto, agenda conectada."
+}
+
+case "${1:-}" in
+  "")       precisa khal || { read -rsp "Enter para fechar"; exit 1; }
+            sincronizar &       # o khal percebe sozinho o que chegar (confere a cada minuto)
+            khal interactive ;;
+  sync)     precisa vdirsyncer && sincronizar ;;
+  conectar) conectar ;;
+  *)        sed -n '2,5s/^# \{0,1\}//p' "$0" ;;
+esac

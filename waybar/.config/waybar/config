@@ -12,7 +12,7 @@
         "hyprland/workspaces",
         "custom/wallpaper",
         "tray",
-        "hyprland/window"
+        "custom/data"
     ],
     "modules-center": [
         "clock"
@@ -38,16 +38,16 @@
         "on-scroll-up": "hyprctl dispatch workspace e-1",
         "on-scroll-down": "hyprctl dispatch workspace e+1"
     },
-    "hyprland/window": {
-        "expand": true,
-        "format": "{title}",
-        "max-length": 40,
-        "separate-outputs": true
+    "custom/data": {
+        "exec": "python3 $HOME/.config/waybar/scripts/data.py",
+        "return-type": "json",
+        "restart-interval": 5,
+        "on-click": "$HOME/.config/waybar/scripts/calendario.sh"
     },
     "clock": {
         "format": "󰥔  {:%H:%M}",
-        "format-alt": "󰃭  {:%A, %d de %B de %Y}",
-        "tooltip-format": "<tt>{calendar}</tt>"
+        "tooltip-format": "Cronômetro e temporizador",
+        "on-click": "$HOME/.config/waybar/scripts/relogio.sh"
     },
     "cpu": {
         "expand": true,
@@ -107,7 +107,7 @@
         "format-disconnected": "󰖪  Offline",
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
         "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
-        "max-length": 22,
+        "max-length": 17,
         "on-click": "$HOME/.config/waybar/scripts/rede.sh"
     },
     "battery": {

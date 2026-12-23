@@ -422,3 +422,12 @@ hl.window_rule({ name = "waybar-popups-monitor", match = { class = "^waybar-moni
 hl.window_rule({ name = "waybar-popups-brilho", match = { title = "^Brilho$" }, float = true, size = "380 170" })
 hl.window_rule({ name = "waybar-popups-pavucontrol", match = { class = "^(org.pulseaudio.pavucontrol|pavucontrol)$" }, float = true, size = "760 520" })
 hl.window_rule({ name = "waybar-popups-bateria", match = { title = "^Bateria$" }, float = true, size = "400 330" })
+hl.window_rule({ name = "waybar-popups-calendario", match = { class = "^waybar-calendario$" }, float = true, size = "900 520" })
+hl.window_rule({ name = "waybar-popups-relogio", match = { class = "^waybar-relogio$" }, float = true, size = "400 330" })
+
+-- Sem desfoque nas janelas da barra: todas iguais ao aplicativo de som (fundo 0.92, nítido atrás)
+hl.window_rule({ name = "waybar-popups-sem-blur-classe", match = { class = "^(waybar-.*|org.pulseaudio.pavucontrol|pavucontrol)$" }, no_blur = true })
+hl.window_rule({ name = "waybar-popups-sem-blur-titulo", match = { title = "^(Brilho|Bateria)$" }, no_blur = true })
+
+-- TESTE: terminal sem desfoque. Para voltar: apague esta regra e use background_opacity 0.82 no kitty.conf
+hl.window_rule({ name = "terminal-sem-blur", match = { class = "^kitty$" }, no_blur = true })

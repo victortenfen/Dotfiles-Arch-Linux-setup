@@ -28,5 +28,6 @@ compactbutton=white,black
 '
 # a cor "black" do newt é a color0 do kitty (#1c1c1c): deixamos ela translúcida
 setsid -f kitty --class waybar-rede --title Rede \
-  -o 'transparent_background_colors=#1c1c1c@0.82' \
+  -o 'transparent_background_colors=#1c1c1c@0.92' \
+  -o background_opacity=0.92 \
   -e nmtui >/dev/null 2>&1
