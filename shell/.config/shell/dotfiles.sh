@@ -9,3 +9,7 @@ function y() {
 	fi
 	rm -f -- "$tmp"
 }
+
+# c (calendar) ou k (khal) — abre o calendário; "c sync" sincroniza agora
+function c() { agenda "$@"; }
+function k() { agenda "$@"; }
